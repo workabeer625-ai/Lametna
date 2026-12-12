@@ -1,23 +1,22 @@
-// ============================================================
-//  لمّتنا / Lametna — إعدادات بناء Android
-//  يُنسخ فوق الملف الذي يولّده `flutter create` (انظر tool/bootstrap.sh)
-// ============================================================
-import java.util.Properties
 import java.io.FileInputStream
+import java.util.Properties
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
+    id("org.jetbrains.kotlin.android")
+    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// توقيع الإصدار: يُقرأ من android/key.properties غير المتتبَّع في Git.
-// إن لم يوجد الملف، نرجع إلى توقيع debug حتى يبقى `flutter build apk` يعمل.
-val keystoreProperties = Properties()
+// ── توقيع الإصدار ───────────────────────────────────────────────
+// يُقرأ من android/key.properties (غير مُتتبَّع في Git).
+// إن لم يوجد الملف نرجع لتوقيع debug حتى يبقى `flutter build apk` يعمل،
+// لكن لا توزّع نسخة موقّعة بمفتاح debug على الناس.
 val keystorePropertiesFile = rootProject.file("key.properties")
 val hasReleaseSigning = keystorePropertiesFile.exists()
+val keystoreProperties = Properties()
 if (hasReleaseSigning) {
-    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+    FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
 }
 
 android {
@@ -28,20 +27,16 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-        isCoreLibraryDesugaringEnabled = true
-    }
-
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
     }
 
     defaultConfig {
         applicationId = "app.lametna.lametna"
-        minSdk = 23                 // مطلوب لـ flutter_secure_storage و supabase
+        // app_links 7.x requires API 24 (Android 7); keep the manifest and build in sync.
+        minSdk = 24
         targetSdk = flutter.targetSdkVersion
+        // يؤخذ من pubspec.yaml (version: 1.0.0+1) — ارفع الرقم مع كل نسخة توزّعها.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        resourceConfigurations += listOf("ar", "en")   // تصغير حجم الحزمة
     }
 
     signingConfigs {
@@ -49,7 +44,7 @@ android {
             create("release") {
                 keyAlias = keystoreProperties["keyAlias"] as String
                 keyPassword = keystoreProperties["keyPassword"] as String
-                storeFile = (keystoreProperties["storeFile"] as String).let { file(it) }
+                storeFile = file(keystoreProperties["storeFile"] as String)
                 storePassword = keystoreProperties["storePassword"] as String
             }
         }
@@ -62,28 +57,29 @@ android {
             } else {
                 signingConfigs.getByName("debug")
             }
-            isMinifyEnabled = true
-            isShrinkResources = true
+            // التصغير معطّل عمدًا: بناء أبسط وأقل عرضة للأعطال.
+            // لتفعيله لاحقًا: isMinifyEnabled = true مع proguard-rules.pro.
+            isMinifyEnabled = false
+            isShrinkResources = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
         }
         debug {
+            // لاحقة مختلفة حتى تتعايش نسخة التطوير مع النسخة الموزّعة على الجهاز نفسه.
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
         }
     }
+}
 
-    bundle {
-        language { enableSplit = false }   // لا تقسم اللغات: نحتاج ar و en معًا
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
 
 flutter {
     source = "../.."
-}
-
-dependencies {
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.2")
 }

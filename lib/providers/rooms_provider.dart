@@ -11,3 +11,8 @@ final AutoDisposeFutureProvider<List<Room>> publicRoomsProvider =
   final String? gameKey = ref.watch(publicRoomsFilterProvider);
   return ref.watch(supabaseServiceProvider).fetchPublicRooms(gameKey: gameKey);
 });
+
+/// The room and match are server-owned; this provider is invalidated on resume.
+final AutoDisposeFutureProvider<Room?> myActiveRoomProvider =
+    FutureProvider.autoDispose<Room?>((Ref ref) =>
+        ref.watch(supabaseServiceProvider).fetchMyActiveRoom());

@@ -3,6 +3,7 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
+    id("org.jetbrains.kotlin.android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -30,8 +31,8 @@ android {
 
     defaultConfig {
         applicationId = "app.lametna.lametna"
-        // 23 هو الحد الأدنى الذي تحتاجه flutter_secure_storage و supabase.
-        minSdk = 23
+        // app_links 7.x requires API 24 (Android 7); keep the manifest and build in sync.
+        minSdk = 24
         targetSdk = flutter.targetSdkVersion
         // يؤخذ من pubspec.yaml (version: 1.0.0+1) — ارفع الرقم مع كل نسخة توزّعها.
         versionCode = flutter.versionCode

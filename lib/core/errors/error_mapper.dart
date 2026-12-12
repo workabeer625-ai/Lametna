@@ -11,6 +11,12 @@ class ErrorMapper {
   const ErrorMapper._();
 
   static const Map<String, List<String>> _messages = <String, List<String>>{
+    'GAME_PAUSED': ['المباراة متوقفة مؤقتًا. انتظر استئنافها.', 'The match is paused. Wait for it to resume.'],
+    'SESSION_NOT_RUNNING': ['المباراة ليست جارية الآن.', 'The match is not running.'],
+    'TARGET_NOT_MEMBER': ['الهدف غير متاح للتصويت.', 'That target is not available for voting.'],
+    'ROUND_NOT_FOUND': ['تعذر العثور على الجولة.', 'Round not found.'],
+    'NOT_IN_GAME': ['لست مشاركًا في هذه المباراة.', 'You are not participating in this match.'],
+    'NOT_NIGHT': ['هذا الإجراء متاح ليلًا فقط.', 'This action is only available at night.'],
     'AUTH_REQUIRED': ['يجب تسجيل الدخول أولًا.', 'You need to sign in first.'],
     'USER_BANNED': ['حسابك محظور من استخدام الغرف.', 'Your account is banned.'],
     'GAME_NOT_FOUND': ['اللعبة غير متاحة.', 'Game not available.'],

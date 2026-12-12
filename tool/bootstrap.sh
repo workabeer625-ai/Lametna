@@ -36,7 +36,8 @@ rm -rf "$BACKUP"
 rm -f test/widget_test.dart
 
 echo "==> 4/5  تطبيق تخصيصات Android الخاصة بلمّتنا"
-cp -R tool/android_overrides/. android/
+# Never copy machine-specific Gradle caches from the template into the project.
+tar -C tool/android_overrides --exclude='.gradle' --exclude='*/.gradle/*' -cf - . | tar -C android -xf -
 
 echo "==> 5/5  تثبيت الحزم وتوليد الصور الرمزية"
 flutter pub get

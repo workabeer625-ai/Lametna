@@ -4,8 +4,8 @@ publish_to: "none"
 version: 1.0.0+1
 
 environment:
-  sdk: ">=3.4.0 <4.0.0"
-  flutter: ">=3.22.0"
+  sdk: ">=3.12.0 <4.0.0"
+  flutter: ">=3.44.0"
 
 dependencies:
   flutter:
@@ -80,7 +80,7 @@ flutter_launcher_icons:
   android: "ic_launcher"
   adaptive_icon_background: "#F7F0E5"
   adaptive_icon_foreground: "tool/branding/app_icon_foreground.png"
-  min_sdk_android: 21
+  min_sdk_android: 24
   ios: true
   remove_alpha_ios: true
   web:

@@ -187,7 +187,12 @@ class _NavButton extends StatelessWidget {
             ? AppColors.mutedLight
             : AppColors.mutedDark);
 
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: spec.label,
+      excludeSemantics: true,
+      child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Column(
@@ -212,6 +217,7 @@ class _NavButton extends StatelessWidget {
             child: Text(spec.label, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         ],
+      ),
       ),
     );
   }

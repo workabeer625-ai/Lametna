@@ -168,7 +168,7 @@ gh release create v1.0.0 build\app\outputs\flutter-apk\app-release.apk `
    **الإعدادات** ← تفعيل «السماح من هذا المصدر» ← رجوع ← **تثبيت**.
 3. قد يظهر Play Protect «تطبيق غير معروف» → **التثبيت على أي حال**
    (طبيعي لأي تطبيق خارج المتجر).
-4. أندرويد 6 فأحدث مطلوب (minSdk 23).
+4. أندرويد 7 فأحدث مطلوب (minSdk 24؛ طلبته حزمة app_links 7.x).
 
 أرسل لهم هذه الجملة الجاهزة مع الملف:
 
@@ -235,7 +235,7 @@ powershell -ExecutionPolicy Bypass -File tool\build_apk.ps1
 | «التطبيق غير مثبَّت» عند المستلم | نسخة أقدم موقّعة بمفتاح مختلف | يحذف القديم ثم يثبّت، ووحّد المفتاح لاحقًا |
 | «حزمة تبدو تالفة» | رفعت الملف عبر وسيط ضغطه | أرسله كمستند/عبر تيليجرام |
 | فشل التوقيع أثناء البناء | مسار خاطئ في `key.properties` | مسار مطلق مع `\\` مزدوجة |
-| `Execution failed ... minSdkVersion` | جهاز أقدم من أندرويد 6 | غير مدعوم |
+| `Execution failed ... minSdkVersion` | جهاز أقدم من أندرويد 7 | غير مدعوم |
 | البناء بطيء جدًا أول مرة | Gradle يحمّل التبعيات | طبيعي (5–15 دقيقة)، والمرات التالية أسرع |
 | `Unexpected token` عند تشغيل سكربت `.ps1` | PowerShell 5.1 يقرأ الملف بترميز ANSI | السكربت صار إنجليزيًا خالصًا؛ حدّث المستودع (`git pull`). أو نفّذ الأمر يدويًا: `flutter build apk --release --dart-define-from-file=env.json` |
 | `package dev.flutter.plugins.integration_test does not exist` | علّة معروفة في Flutter: حزمة الاختبارات (dev dependency) تتسرّب إلى سجلّ الإضافات في بناء الإصدار | شغّل `tool\build_apk.ps1` — يكتشف الخطأ ويعيد البناء تلقائيًا بتعطيل `integration_test` مؤقتًا ثم يعيد `pubspec.yaml` كما كان. يدويًا: علّق السطرين `integration_test:` و `sdk: flutter` في `dev_dependencies` ثم `flutter pub get` وأعد البناء وأرجعهما بعدها |

@@ -10,6 +10,7 @@ class GameSession {
     this.result,
     this.startedAt,
     this.endedAt,
+    this.pausedAt,
   });
 
   final String id;
@@ -22,9 +23,11 @@ class GameSession {
   final Map<String, dynamic>? result;
   final DateTime? startedAt;
   final DateTime? endedAt;
+  final DateTime? pausedAt;
 
   bool get isRunning => status == 'running';
   bool get isFinished => status == 'finished';
+  bool get isPaused => pausedAt != null;
 
   List<Map<String, dynamic>> get standings {
     final dynamic raw = result?['standings'];
@@ -55,5 +58,6 @@ class GameSession {
         startedAt:
             map['started_at'] == null ? null : DateTime.parse(map['started_at'] as String),
         endedAt: map['ended_at'] == null ? null : DateTime.parse(map['ended_at'] as String),
+        pausedAt: map['paused_at'] == null ? null : DateTime.parse(map['paused_at'] as String),
       );
 }

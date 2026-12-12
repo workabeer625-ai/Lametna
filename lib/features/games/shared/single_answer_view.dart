@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/localization/app_localizations.dart';
 import '../../../app/theme/app_colors.dart';
@@ -9,6 +10,7 @@ import '../../../core/extensions/context_ext.dart';
 import '../../../core/utils/content_filter.dart';
 import '../../../core/widgets/design_kit.dart';
 import '../../../models/models.dart';
+import '../../../providers/core_providers.dart';
 import '../engine/game_definition.dart';
 import 'game_scaffold.dart';
 
@@ -82,6 +84,7 @@ class WhoAmIGame extends _SingleAnswerGame {
           gameKey: GameKeys.whoAmI,
           titleKey: 'who_am_i',
           hintKey: 'who_am_i_hint',
+          progressiveHints: true,
         );
 }
 
@@ -190,7 +193,7 @@ class FastMathGame extends _SingleAnswerGame {
 
 // ---------------------------------------------------------------------------
 
-class _SingleAnswerRoundView extends StatefulWidget {
+class _SingleAnswerRoundView extends ConsumerStatefulWidget {
   const _SingleAnswerRoundView({
     required this.ctx,
     required this.titleKey,
@@ -206,10 +209,10 @@ class _SingleAnswerRoundView extends StatefulWidget {
   final bool progressiveHints;
 
   @override
-  State<_SingleAnswerRoundView> createState() => _SingleAnswerRoundViewState();
+  ConsumerState<_SingleAnswerRoundView> createState() => _SingleAnswerRoundViewState();
 }
 
-class _SingleAnswerRoundViewState extends State<_SingleAnswerRoundView> {
+class _SingleAnswerRoundViewState extends ConsumerState<_SingleAnswerRoundView> {
   final TextEditingController _controller = TextEditingController();
   bool _busy = false;
 
@@ -247,16 +250,18 @@ class _SingleAnswerRoundViewState extends State<_SingleAnswerRoundView> {
   /// عند كل اللاعبين لأنها محسوبة من أوقات الخادم).
   int _visibleHints() {
     final GameRound round = _round;
+    if (round.hints.isEmpty) return 0;
     if (round.startsAt == null) return 1;
     final int total = round.endsAt.difference(round.startsAt!).inSeconds;
     if (total <= 0) return round.hints.length;
-    final int elapsed = DateTime.now().toUtc().difference(round.startsAt!.toUtc()).inSeconds;
-    final int step = (total / (round.hints.length + 1)).ceil();
-    return (elapsed ~/ step + 1).clamp(1, round.hints.length);
+    final int elapsed = ref.read(serverClockProvider).now().difference(round.startsAt!.toUtc()).inSeconds;
+    final int step = (total / (round.hints.length + 1)).ceil().clamp(1, total).toInt();
+    return (elapsed ~/ step + 1).clamp(1, round.hints.length).toInt();
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(tickerProvider);
     final AppLocalizations l10n = context.l10n;
     final GameRound round = _round;
     final bool isDark = Theme.of(context).brightness == Brightness.dark;

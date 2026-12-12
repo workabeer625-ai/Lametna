@@ -42,16 +42,18 @@ class GamesListScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Text(l10n.t('games'),
+                            Text(l10n.t('game_catalog_title'),
                                 style: Theme.of(context).textTheme.displaySmall),
                             const SizedBox(height: 2),
                             Text(
-                              '${games.length} ${l10n.t('games')}',
+                              filter == null ? l10n.t('game_catalog_hint') : '${games.length} ${l10n.t('games')}',
                               style: Theme.of(context).textTheme.labelSmall,
                             ),
                           ],
                         ),
                       ),
+                      if (games.isNotEmpty) GlassPill(label: '${games.length}', icon: Icons.sports_esports_rounded, color: AppColors.gold, dense: true),
+                      const SizedBox(width: 10),
                       const BrandMark(size: 36),
                     ],
                   ),

@@ -8,9 +8,9 @@
 
 | الأداة | النسخة | ملاحظة |
 |--------|--------|--------|
-| Flutter SDK | 3.22 فأعلى | `flutter doctor` بلا أخطاء حمراء |
+| Flutter SDK | 3.44 فأعلى (قناة stable) | `flutter doctor` بلا أخطاء حمراء |
 | Java JDK | 17 | مطلوب لـ Gradle الحديث |
-| Android SDK | API 34+ | عبر Android Studio |
+| Android SDK | API 36 للتجميع؛ API 24 كحد أدنى للأجهزة | عبر Android Studio |
 | Supabase CLI | أحدث | `npm i -g supabase` |
 | Node.js | 18+ | للـ CLI ونشر لوحة التحكم |
 | حساب Google Play | 25 دولارًا مرة واحدة | فقط إن أردت النشر في المتجر |
@@ -48,7 +48,7 @@ bash tool/bootstrap.sh
 ```bash
 supabase login
 supabase link --project-ref YOUR-PROJECT-REF
-supabase db push                # 11 ترحيلًا
+supabase db push                # كل الترحيلات المتاحة
 ```
 
 ثم ارفع البيانات الأولية: افتح SQL Editor والصق محتوى `supabase/seed.sql`،
@@ -73,8 +73,8 @@ https://your-admin-domain.example/
 ```bash
 supabase secrets set CLEANUP_CRON_SECRET="$(openssl rand -hex 24)"
 
-supabase functions deploy cleanup-rooms
-supabase functions deploy tick-rounds
+supabase functions deploy cleanup-rooms --no-verify-jwt
+supabase functions deploy tick-rounds --no-verify-jwt
 supabase functions deploy resolve-round
 ```
 
@@ -112,11 +112,13 @@ select * from cron.job;
 
 > لو لم يتوفر `pg_cron` في مشروعك، استخدم بديلًا مجانيًا مثل GitHub Actions
 > بجدول `*/1 * * * *` يستدعي نفس الرابط بالترويسة نفسها.
+>
+> بعد ترحيل `0016` أعد نشر `tick-rounds`: الدالة الآن تحسم الجولات المنتهية **وتنقل** النتائج إلى الجولة التالية أو تنهي المباراة حتى لو أغلق الجميع التطبيق. لا تغيّر السر إذا كان الجدول يستخدمه بالفعل.
 
 ### 2.6 التحقق
 
 ```sql
-select count(*) from public.games;          -- 8
+select count(*) from public.games;          -- 25
 select count(*) from public.questions;      -- > 100
 select public.server_now();                 -- وقت الخادم
 ```

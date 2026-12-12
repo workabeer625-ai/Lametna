@@ -261,9 +261,15 @@ class SupabaseService {
             .toList();
       });
 
+  Future<Room?> fetchMyActiveRoom() => _guard(() async {
+        final dynamic data = await _client.rpc<dynamic>('my_active_room');
+        if (data == null) return null;
+        return Room.fromMap(Map<String, dynamic>.from(data as Map<dynamic, dynamic>));
+      });
+
   Future<Room?> fetchRoom(String roomId) => _guard(() async {
         final Map<String, dynamic>? data =
-            await _client.from('rooms').select().eq('id', roomId).maybeSingle();
+            await _client.from('rooms').select('id, code, game_key, host_id, title, is_public, status, min_players, max_players, settings, locale, created_at, last_activity_at, expires_at, closed_at').eq('id', roomId).maybeSingle();
         return data == null ? null : Room.fromMap(data);
       });
 
@@ -332,13 +338,31 @@ class SupabaseService {
   Future<GameRound?> fetchCurrentRound(String sessionId) => _guard(() async {
         final Map<String, dynamic>? data = await _client
             .from('rounds')
-            .select('id, session_id, round_index, phase, prompt, starts_at, ends_at, resolved_at, result')
+            .select('id, session_id, round_index, phase, prompt, starts_at, ends_at, resolved_at, next_round_at, result')
             .eq('session_id', sessionId)
             .order('round_index', ascending: false)
             .limit(1)
             .maybeSingle();
         return data == null ? null : GameRound.fromMap(data);
       });
+
+  Future<Map<String, dynamic>> fetchMyRoundStatus(String roundId) => _guard(() async {
+        final dynamic data = await _client.rpc<dynamic>('my_round_status',
+            params: <String, dynamic>{'p_round': roundId});
+        return data == null ? <String, dynamic>{} : Map<String, dynamic>.from(data as Map<dynamic, dynamic>);
+      });
+
+  Future<Map<String, dynamic>> advanceRound(String sessionId) => _guard(() async {
+        final dynamic data = await _client.rpc<dynamic>('advance_round',
+            params: <String, dynamic>{'p_session': sessionId});
+        return data == null ? <String, dynamic>{} : Map<String, dynamic>.from(data as Map<dynamic, dynamic>);
+      });
+
+  Future<void> pauseGame(String roomId) => _guard(() => _client.rpc<void>('pause_game',
+      params: <String, dynamic>{'p_room': roomId}));
+
+  Future<void> resumeGame(String roomId) => _guard(() => _client.rpc<void>('resume_game',
+      params: <String, dynamic>{'p_room': roomId}));
 
   Future<void> submitAnswer(String roundId, Map<String, dynamic> payload) =>
       _guard(() => _client.rpc<void>('submit_answer',

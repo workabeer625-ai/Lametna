@@ -45,7 +45,7 @@ class Room {
 
   bool get isFull => playerCount >= maxPlayers;
   bool get isJoinable =>
-      status == RoomStatus.waiting || status == RoomStatus.playing;
+      status == RoomStatus.waiting || status == RoomStatus.playing || status == RoomStatus.paused;
 
   bool isHost(String? userId) => userId != null && userId == hostId;
 

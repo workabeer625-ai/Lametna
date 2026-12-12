@@ -336,7 +336,7 @@ class _NightView extends StatelessWidget {
     final Color ink = isDark ? AppColors.inkLight : AppColors.inkDark;
     final Color muted = isDark ? AppColors.mutedLight : AppColors.mutedDark;
 
-    if (!role.isAlive) {
+    if (!role.isAlive || ctx.state.playerById(ctx.myUserId)?.isAlive == false) {
       return _DeadNotice(message: l10n.t('you_are_dead'));
     }
 
@@ -439,6 +439,8 @@ class _NightView extends StatelessWidget {
         .where((RoomPlayer p) =>
             role.role != MafiaRole.detective || p.userId != ctx.myUserId)
         .where((RoomPlayer p) => role.role != MafiaRole.mafia || p.userId != ctx.myUserId)
+        .where((RoomPlayer p) => role.role != MafiaRole.mafia ||
+            !role.partners.any((MafiaPartner partner) => partner.userId == p.userId))
         .toList();
 
     final Color tone = switch (role.role) {
@@ -493,9 +495,11 @@ class _DayVoteView extends StatelessWidget {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final Color ink = isDark ? AppColors.inkLight : AppColors.inkDark;
 
-    if (!role.isAlive) {
+    if (!role.isAlive || ctx.state.playerById(ctx.myUserId)?.isAlive == false) {
       return _DeadNotice(message: l10n.t('you_are_dead'));
     }
+
+    if (ctx.state.hasVoted) return const WaitingForOthers();
 
     final List<RoomPlayer> targets = ctx.state.alivePlayers
         .where((RoomPlayer p) => p.userId != ctx.myUserId)

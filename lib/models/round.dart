@@ -9,6 +9,7 @@ class GameRound {
     this.prompt = const <String, dynamic>{},
     this.startsAt,
     this.resolvedAt,
+    this.nextRoundAt,
     this.result,
   });
 
@@ -20,6 +21,7 @@ class GameRound {
   final DateTime? startsAt;
   final DateTime endsAt;
   final DateTime? resolvedAt;
+  final DateTime? nextRoundAt;
   final Map<String, dynamic>? result;
 
   bool get isResolved => resolvedAt != null;
@@ -52,6 +54,16 @@ class GameRound {
   bool get isMafiaNight => phase == 'night';
   bool get isVoting => phase == 'voting' || stage == 'vote';
 
+  int pointsFor(String? userId) {
+    if (userId == null) return 0;
+    final dynamic raw = result?['points'];
+    if (raw is! Map) return 0;
+    return (raw[userId] as num?)?.toInt() ?? 0;
+  }
+
+  bool get gameOver => result?['game_over'] == true;
+
+
   factory GameRound.fromMap(Map<String, dynamic> map) => GameRound(
         id: map['id'] as String,
         sessionId: (map['session_id'] ?? '') as String,
@@ -63,6 +75,9 @@ class GameRound {
         endsAt: DateTime.parse(map['ends_at'] as String),
         resolvedAt:
             map['resolved_at'] == null ? null : DateTime.parse(map['resolved_at'] as String),
+        nextRoundAt: map['next_round_at'] == null
+            ? null
+            : DateTime.parse(map['next_round_at'] as String),
         result: map['result'] == null
             ? null
             : Map<String, dynamic>.from(map['result'] as Map<dynamic, dynamic>),

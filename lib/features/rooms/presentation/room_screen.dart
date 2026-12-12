@@ -108,13 +108,22 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
                         GlassIconButton(
                           icon: Icons.person_add_alt_1_rounded,
                           onTap: () => showInviteSheet(context, room.code),
+                          tooltip: l10n.t('invite_friends'),
                         ),
-                        if (isHost && room.status == RoomStatus.playing) ...<Widget>[
+                        if (isHost && (room.status == RoomStatus.playing || room.status == RoomStatus.paused)) ...<Widget>[
+                          const SizedBox(width: 8),
+                          GlassIconButton(
+                            icon: room.status == RoomStatus.paused ? Icons.play_circle_outline_rounded : Icons.pause_circle_outline_rounded,
+                            color: AppColors.gold,
+                            onTap: () => _run(room.status == RoomStatus.paused ? controller.resumeGame : controller.pauseGame),
+                            tooltip: room.status == RoomStatus.paused ? l10n.t('resume_game') : l10n.t('pause_game'),
+                          ),
                           const SizedBox(width: 8),
                           GlassIconButton(
                             icon: Icons.stop_circle_outlined,
                             color: AppColors.danger,
                             onTap: () => _run(controller.abortGame),
+                            tooltip: l10n.t('abort_game'),
                           ),
                         ],
                       ],
@@ -184,10 +193,11 @@ class _RoomBody extends ConsumerWidget {
 
 /// شريط تبويب زجاجي بمؤشّر متدرّج — يحلّ محلّ [TabBar] الافتراضي.
 class GlassTabBar extends StatelessWidget {
-  const GlassTabBar({super.key, required this.tabs, this.accent});
+  const GlassTabBar({super.key, required this.tabs, this.accent, this.controller});
 
   final List<String> tabs;
   final Color? accent;
+  final TabController? controller;
 
   @override
   Widget build(BuildContext context) {
@@ -205,6 +215,7 @@ class GlassTabBar extends StatelessWidget {
             color: (isDark ? AppColors.white : AppColors.coffee).op(0.12)),
       ),
       child: TabBar(
+        controller: controller,
         dividerColor: Colors.transparent,
         indicatorSize: TabBarIndicatorSize.tab,
         splashBorderRadius: BorderRadius.circular(100),
@@ -470,7 +481,7 @@ class WaitingRoomView extends ConsumerWidget {
 }
 
 /// أثناء اللعب: واجهة اللعبة + النتائج + دردشة جانبية.
-class _PlayingView extends ConsumerWidget {
+class _PlayingView extends StatefulWidget {
   const _PlayingView({
     required this.roomId,
     required this.state,
@@ -484,13 +495,53 @@ class _PlayingView extends ConsumerWidget {
   final bool isHost;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  State<_PlayingView> createState() => _PlayingViewState();
+}
+
+class _PlayingViewState extends State<_PlayingView> with SingleTickerProviderStateMixin {
+  late final TabController _tabs;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabs = TabController(length: 2, vsync: this);
+  }
+
+  @override
+  void didUpdateWidget(covariant _PlayingView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final GameRound? before = oldWidget.state.round;
+    final GameRound? after = widget.state.round;
+    final bool wasPaused = oldWidget.state.session?.isPaused == true || oldWidget.state.room?.status == RoomStatus.paused;
+    final bool nowPaused = widget.state.session?.isPaused == true || widget.state.room?.status == RoomStatus.paused;
+    if (after != null && (before?.id != after.id || before?.stage != after.stage ||
+        (before?.isResolved != true && after.isResolved) || (!wasPaused && nowPaused))) {
+      _tabs.animateTo(0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final RoomState state = widget.state;
+    final RoomController controller = widget.controller;
+    final String roomId = widget.roomId;
+    final bool isHost = widget.isHost;
     final AppLocalizations l10n = context.l10n;
     final GameRound? round = state.round;
     final GameDefinition? definition = GameRegistry.of(state.session?.gameKey ?? '');
 
     if (round == null || definition == null) {
-      return const LoadingView();
+      return Center(child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
+        const SizedBox(width: 42, height: 42, child: CircularProgressIndicator(strokeWidth: 3)),
+        const SizedBox(height: 12),
+        TextButton.icon(onPressed: controller.hardRefresh, icon: const Icon(Icons.refresh_rounded), label: Text(l10n.t('retry_round'))),
+      ]));
     }
 
     final GameRoundContext ctx = GameRoundContext(
@@ -503,23 +554,26 @@ class _PlayingView extends ConsumerWidget {
     final RoomPlayer? me = state.playerById(controller.myId);
     final bool isDead = me != null && !me.isAlive;
     final bool isSpectator = me?.isSpectator ?? false;
+    final bool paused = state.session?.isPaused == true || state.room?.status == RoomStatus.paused;
 
-    final Widget gameArea = round.isResolved
-        ? RoundResultView(ctx: ctx, definition: definition)
-        : (isSpectator
-            ? _SpectatorView(state: state)
-            : definition.buildRound(context, ctx));
+    final Widget gameArea = paused
+        ? _PausedView(controller: controller, isHost: isHost)
+        : round.isResolved
+            ? RoundResultView(ctx: ctx, definition: definition)
+            : (isSpectator
+                ? _SpectatorView(state: state)
+                : KeyedSubtree(key: ValueKey<String>('${round.id}:${round.stage}'), child: definition.buildRound(context, ctx)));
 
-    return DefaultTabController(
-      length: 2,
-      child: Column(
+    return Column(
         children: <Widget>[
           GlassTabBar(
+            controller: _tabs,
             accent: round.isMafiaNight ? AppColors.plum : AppColors.gold,
             tabs: <String>[l10n.t('round'), l10n.t('chat')],
           ),
           Expanded(
             child: TabBarView(
+              controller: _tabs,
               children: <Widget>[
                 gameArea,
                 ChatPanel(
@@ -534,8 +588,37 @@ class _PlayingView extends ConsumerWidget {
             ),
           ),
         ],
-      ),
     );
+  }
+}
+
+class _PausedView extends StatelessWidget {
+  const _PausedView({required this.controller, required this.isHost});
+  final RoomController controller;
+  final bool isHost;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    return Center(child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: GlassCard(glowColor: AppColors.gold, padding: const EdgeInsets.all(28), child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          const Icon(Icons.pause_circle_filled_rounded, size: 76, color: AppColors.gold),
+          const SizedBox(height: 16),
+          Text(l10n.t('game_paused'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: AppTheme.fontDisplay, fontSize: 24, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 10),
+          Text(l10n.t('game_paused_hint'), textAlign: TextAlign.center, style: const TextStyle(height: 1.5)),
+          if (isHost) ...<Widget>[
+            const SizedBox(height: 22),
+            GradientButton(label: l10n.t('resume_game'), icon: Icons.play_arrow_rounded, onTap: () async {
+              try { await controller.resumeGame(); } catch (e) { if (context.mounted) context.showSnack(ErrorMapper.map(e).localized(l10n.languageCode), error: true); }
+            }),
+          ],
+        ],
+      )),
+    ));
   }
 }
 

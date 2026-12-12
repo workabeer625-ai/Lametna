@@ -95,6 +95,7 @@ class GlassIconButton extends StatelessWidget {
     this.iconSize = 21,
     this.color,
     this.badge = false,
+    this.tooltip,
   });
 
   final IconData icon;
@@ -103,6 +104,7 @@ class GlassIconButton extends StatelessWidget {
   final double iconSize;
   final Color? color;
   final bool badge;
+  final String? tooltip;
 
   @override
   Widget build(BuildContext context) {
@@ -110,7 +112,7 @@ class GlassIconButton extends StatelessWidget {
     final Color fg = color ??
         (isDark ? AppColors.inkLight : AppColors.coffee);
 
-    return Pressable(
+    final Widget button = Pressable(
       onTap: onTap,
       scale: 0.9,
       child: SizedBox(
@@ -155,6 +157,7 @@ class GlassIconButton extends StatelessWidget {
         ),
       ),
     );
+    return tooltip == null ? button : Tooltip(message: tooltip!, child: button);
   }
 }
 

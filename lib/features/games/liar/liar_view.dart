@@ -15,6 +15,10 @@ import '../../../models/models.dart';
 import '../engine/game_definition.dart';
 import '../shared/game_scaffold.dart';
 
+final AutoDisposeFutureProviderFamily<String?, String> _roundSecretProvider =
+    FutureProvider.autoDispose.family<String?, String>((AutoDisposeFutureProviderRef<String?> ref, String roundId) =>
+        ref.watch(supabaseServiceProvider).fetchMyRoundSecretWord(roundId));
+
 /// الكذاب بيننا — الكلمة السرية وتوزيعها يتمّان على الخادم.
 /// العميل لا يعرف من هو الكذاب إطلاقًا حتى تُحسم الجولة.
 class LiarGame extends GameDefinition {
@@ -35,6 +39,7 @@ class LiarGame extends GameDefinition {
     final Map<String, dynamic>? result = ctx.state.round?.result;
     if (result == null) return null;
     final bool caught = (result['caught'] ?? false) as bool;
+    final String roleKey = gameKey == GameKeys.spy ? 'spy' : (gameKey == GameKeys.secretJob ? 'secret_job' : 'liar');
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final Color ink = isDark ? AppColors.inkLight : AppColors.inkDark;
     final Color tone = caught ? AppColors.green : AppColors.plum;
@@ -52,7 +57,7 @@ class LiarGame extends GameDefinition {
                   Text(caught ? '🎉' : '🎭', style: const TextStyle(fontSize: 64)),
                   const SizedBox(height: 14),
                   Text(
-                    caught ? l10n.t('liar_caught') : l10n.t('liar_escaped'),
+                    caught ? l10n.t('${roleKey}_caught') : l10n.t('${roleKey}_escaped'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontFamily: AppTheme.fontDisplay,
@@ -63,7 +68,7 @@ class LiarGame extends GameDefinition {
                   ),
                   const SizedBox(height: 20),
                   _FactCard(
-                    label: l10n.t('liar_was'),
+                    label: l10n.t('${roleKey}_was'),
                     value: ctx.state
                             .playerById(result['liar'] as String?)
                             ?.nickname ??
@@ -73,7 +78,7 @@ class LiarGame extends GameDefinition {
                   ),
                   const SizedBox(height: 10),
                   _FactCard(
-                    label: l10n.t('liar_your_word'),
+                    label: l10n.t('${roleKey}_your_word'),
                     value: '${result['word'] ?? ''}',
                     tone: AppColors.gold,
                     icon: Icons.key_rounded,
@@ -226,6 +231,7 @@ class _LiarRoundViewState extends State<_LiarRoundView> {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final GameRound round = _round;
+    final String roleKey = widget.ctx.state.session?.gameKey == GameKeys.spy ? 'spy' : (widget.ctx.state.session?.gameKey == GameKeys.secretJob ? 'secret_job' : 'liar');
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final Color ink = isDark ? AppColors.inkLight : AppColors.inkDark;
     final Color muted = isDark ? AppColors.mutedLight : AppColors.mutedDark;
@@ -235,7 +241,7 @@ class _LiarRoundViewState extends State<_LiarRoundView> {
       if (widget.ctx.state.hasSubmitted) {
         return GameRoundScaffold(
           round: round,
-          title: l10n.t('liar'),
+          title: l10n.t(widget.ctx.state.session?.gameKey ?? 'liar'),
           accent: AppColors.plum,
           child: const WaitingForOthers(),
         );
@@ -252,7 +258,7 @@ class _LiarRoundViewState extends State<_LiarRoundView> {
             children: <Widget>[
               // بطاقة الكلمة السرية — تُقلب بالضغط
               FadeInUp(
-                child: _SecretWordCard(roundId: round.id, label: l10n.t('liar_your_word')),
+                child: _SecretWordCard(roundId: round.id, label: l10n.t('${roleKey}_your_word'), isSpy: widget.ctx.state.session?.gameKey == GameKeys.spy),
               ),
               const SizedBox(height: 18),
               GlassCard(
@@ -297,7 +303,7 @@ class _LiarRoundViewState extends State<_LiarRoundView> {
     final List<Map<String, dynamic>> ballot = round.ballot;
     return GameRoundScaffold(
       round: round,
-      title: l10n.t('liar_vote'),
+      title: l10n.t('${roleKey}_vote'),
       accent: AppColors.rose,
       child: ListView(
         physics: const BouncingScrollPhysics(),
@@ -412,10 +418,11 @@ class _LiarRoundViewState extends State<_LiarRoundView> {
 
 /// بطاقة الكلمة السرية — مقلوبة حتى يضغط اللاعب عليها.
 class _SecretWordCard extends StatelessWidget {
-  const _SecretWordCard({required this.roundId, required this.label});
+  const _SecretWordCard({required this.roundId, required this.label, required this.isSpy});
 
   final String roundId;
   final String label;
+  final bool isSpy;
 
   @override
   Widget build(BuildContext context) {
@@ -456,7 +463,7 @@ class _SecretWordCard extends StatelessWidget {
           ),
           alignment: Alignment.center,
           padding: const EdgeInsets.all(16),
-          child: _MyWord(roundId: roundId),
+          child: _MyWord(roundId: roundId, isSpy: isSpy),
         ),
       ),
     );
@@ -466,37 +473,34 @@ class _SecretWordCard extends StatelessWidget {
 /// كلمة اللاعب السرية — تُجلب من الخادم لكل لاعب على حدة.
 /// الكذاب يستلم كلمة مختلفة (decoy) ولا يعرف أنه الكذاب.
 class _MyWord extends ConsumerWidget {
-  const _MyWord({required this.roundId});
+  const _MyWord({required this.roundId, required this.isSpy});
   final String roundId;
+  final bool isSpy;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return FutureBuilder<String?>(
-      future: ref.read(supabaseServiceProvider).fetchMyRoundSecretWord(roundId),
-      builder: (BuildContext context, AsyncSnapshot<String?> snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const SizedBox(
-            height: 32,
-            width: 32,
-            child: CircularProgressIndicator(
-                strokeWidth: 2.4, color: AppColors.espresso),
-          );
-        }
-        final String word = snapshot.data ?? '';
-        // في «الجاسوس» تكون كلمة الجاسوس فارغة — نخبره صراحةً بدوره.
-        final String shown =
-            word.isEmpty ? context.l10n.t('you_are_the_spy') : word;
-        return Text(
-          shown,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontFamily: AppTheme.fontDisplay,
-            fontSize: 26,
-            fontWeight: FontWeight.w900,
-            color: AppColors.espresso,
-          ),
-        );
+    final AppLocalizations l10n = context.l10n;
+    return ref.watch(_roundSecretProvider(roundId)).when(
+      loading: () => const SizedBox(
+        height: 32, width: 32,
+        child: CircularProgressIndicator(strokeWidth: 2.4, color: AppColors.espresso),
+      ),
+      error: (Object _, StackTrace __) => _secretError(context, ref, l10n),
+      data: (String? word) {
+        if (word == null || (word.isEmpty && !isSpy)) return _secretError(context, ref, l10n);
+        final String shown = word.isEmpty ? l10n.t('you_are_the_spy') : word;
+        return Text(shown, textAlign: TextAlign.center, style: const TextStyle(
+          fontFamily: AppTheme.fontDisplay, fontSize: 26, fontWeight: FontWeight.w900, color: AppColors.espresso,
+        ));
       },
     );
   }
+
+  Widget _secretError(BuildContext context, WidgetRef ref, AppLocalizations l10n) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      Text(l10n.t('secret_unavailable'), textAlign: TextAlign.center, style: const TextStyle(color: AppColors.espresso, fontWeight: FontWeight.w700)),
+      TextButton.icon(onPressed: () => ref.invalidate(_roundSecretProvider(roundId)), icon: const Icon(Icons.refresh_rounded, color: AppColors.espresso), label: Text(l10n.t('retry'), style: const TextStyle(color: AppColors.espresso))),
+    ],
+  );
 }

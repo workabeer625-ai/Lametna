@@ -10,6 +10,9 @@ import '../../../core/widgets/design_kit.dart';
 import '../../../models/models.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../providers/catalog_provider.dart';
+import '../../../providers/rooms_provider.dart';
+import 'widgets/party_hero.dart';
+import 'widgets/resume_card.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -28,6 +31,7 @@ class HomeScreen extends ConsumerWidget {
           child: RefreshIndicator(
             onRefresh: () async {
               ref.invalidate(gamesProvider);
+              ref.invalidate(myActiveRoomProvider);
               await ref.read(profileProvider.notifier).refresh();
             },
             child: CustomScrollView(
@@ -54,6 +58,14 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                    child: FadeInUp(delay: const Duration(milliseconds: 45), child: const PartyHero()),
+                  ),
+                ),
+                const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.symmetric(horizontal: 20), child: ResumeCard())),
 
                 // ── بطاقة الترحيب ──────────────────────────────
                 SliverToBoxAdapter(
@@ -126,10 +138,12 @@ class HomeScreen extends ConsumerWidget {
 
                 // ── شريط الألعاب الأفقي ────────────────────────
                 if (games.isEmpty)
-                  const SliverToBoxAdapter(
+                  SliverToBoxAdapter(
                     child: Padding(
-                      padding: EdgeInsets.all(40),
-                      child: Center(child: CircularProgressIndicator()),
+                      padding: const EdgeInsets.all(28),
+                      child: ref.watch(gamesProvider).isLoading
+                          ? const Center(child: CircularProgressIndicator())
+                          : Center(child: TextButton.icon(onPressed: () => ref.invalidate(gamesProvider), icon: const Icon(Icons.refresh_rounded), label: Text(l10n.t('retry')))),
                     ),
                   )
                 else

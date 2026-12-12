@@ -7,7 +7,7 @@
 تطبيق ألعاب جماعية نصية بالوقت الحقيقي — للأصدقاء والعائلة في اليمن والوطن العربي والعالم.
 تكتب، تصوّت، تخمّن، تضحك. **بدون كاميرا، بدون ميكروفون، بدون صوت أو فيديو — إطلاقًا.**
 
-[![Flutter](https://img.shields.io/badge/Flutter-3.22%2B-blue)](https://flutter.dev)
+[![Flutter](https://img.shields.io/badge/Flutter-3.44%2B-blue)](https://flutter.dev)
 [![Supabase](https://img.shields.io/badge/Supabase-Free%20Tier-3ecf8e)](https://supabase.com)
 [![License](https://img.shields.io/badge/license-MIT-green)](#الرخصة)
 
@@ -20,6 +20,7 @@
 - [لماذا نصي فقط؟](#لماذا-نصي-فقط)
 - [التقنيات](#التقنيات)
 - [البدء السريع](#البدء-السريع)
+- [نقل التعديلات وتشغيل Android على ويندوز](docs/WINDOWS_SETUP.md)
 - [إعداد Supabase](#إعداد-supabase)
 - [التشغيل](#التشغيل)
 - [بناء الإصدار](#بناء-الإصدار)
@@ -91,7 +92,7 @@
 
 | الطبقة | الاختيار | لماذا |
 |--------|----------|-------|
-| الواجهة | Flutter 3.22+ · Material 3 | تطبيق واحد لأندرويد و iOS |
+| الواجهة | Flutter 3.44+ · Material 3 | تطبيق واحد لأندرويد و iOS |
 | إدارة الحالة | Riverpod | بسيط، قابل للاختبار، بلا توليد كود |
 | التنقّل | GoRouter | مسارات معلنة + إعادة توجيه حسب الجلسة |
 | الخلفية | **Supabase** (Postgres · Auth · Realtime · Edge Functions) | خطة مجانية سخية، ومنصّة واحدة بلا خلط |
@@ -125,7 +126,7 @@ bash tool/bootstrap.sh
    npm i -g supabase
    supabase login
    supabase link --project-ref YOUR-PROJECT-REF
-   supabase db push          # 11 ملف ترحيل
+   supabase db push          # كل ملفات الترحيل
    psql "$DATABASE_URL" -f supabase/seed.sql   # أو: supabase db reset محليًا
    ```
 
@@ -201,7 +202,7 @@ lib/
   providers/      موفّرات Riverpod (auth · room · game · leaderboard · …)
   features/       auth · home · rooms · games · profile · leaderboard · settings · legal
 supabase/
-  migrations/     11 ملف ترحيل SQL
+  migrations/     ملفات ترحيل SQL
   functions/      3 دوال حافة (Deno)
   seed.sql        الألعاب، الدول، الصور الرمزية، الأسئلة، الشارات
   tests/          اختبارات RLS وقواعد اللعب

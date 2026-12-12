@@ -184,7 +184,7 @@ class _StoryRoundViewState extends State<_StoryRoundView> {
       if (widget.ctx.state.hasSubmitted) {
         return GameRoundScaffold(
           round: round,
-          title: l10n.t('group_story'),
+          title: l10n.t(widget.ctx.state.session?.gameKey ?? 'group_story'),
           accent: AppColors.teal,
           child: const WaitingForOthers(),
         );
