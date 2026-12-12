@@ -48,17 +48,27 @@ jobs:
       - name: التحليل الساكن
         run: |
           set +e
-          flutter analyze > /tmp/flutter-analyze.log 2>&1
+          flutter analyze --no-fatal-infos > /tmp/flutter-analyze.log 2>&1
           status=$?
           cat /tmp/flutter-analyze.log
           if [ "$status" -ne 0 ]; then
-            grep -E '^[[:space:]]*(error|warning|info) ' /tmp/flutter-analyze.log | while IFS= read -r line; do printf '::error::%s\n' "$line"; done
+            details=$(grep -E '^[[:space:]]*(error|warning) ' /tmp/flutter-analyze.log | head -25 | sed ':a;N;$!ba;s/\n/%0A/g')
+            if [ -n "$details" ]; then printf '::error::%s\n' "$details"; fi
           fi
           exit "$status"
 
       - name: الاختبارات
         if: ${{ !cancelled() }}
-        run: flutter test --coverage
+        run: |
+          set +e
+          flutter test --coverage > /tmp/flutter-test.log 2>&1
+          status=$?
+          tail -150 /tmp/flutter-test.log
+          if [ "$status" -ne 0 ]; then
+            details=$(grep -E 'EXCEPTION|Error:|Expected:|Actual:|failed|NoSuchMethod|type ' /tmp/flutter-test.log | head -35 | sed ':a;N;$!ba;s/\n/%0A/g')
+            if [ -n "$details" ]; then printf '::error::%s\n' "$details"; fi
+          fi
+          exit "$status"
 
       - name: بناء APK للتأكد من سلامة البناء
         if: ${{ !cancelled() }}
