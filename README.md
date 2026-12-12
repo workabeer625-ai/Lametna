@@ -140,7 +140,7 @@ bash tool/bootstrap.sh
    ```
 
 4. فعّل الجدولة (SQL Editor) — راجع [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) للأوامر الكاملة.
-5. انسخ `.env.example` إلى `env.json`:
+5. انسخ `env.example.json` إلى `env.json` في جذر المشروع:
 
    ```json
    {
@@ -153,6 +153,10 @@ bash tool/bootstrap.sh
    `env.json` مستثنى من Git. **المفتاح العام (anon) فقط** — لا تضع `service_role` في التطبيق أبدًا.
 
 ## التشغيل
+
+في VS Code افتح مجلد المشروع (الذي يحتوي `pubspec.yaml`)، ثم اختر **Lametna • Debug (env.json)** من قائمة **Run and Debug** واضغط زر Debug/F5. إذا كنت تستخدم المحاكي، اختره من شريط الحالة أسفل VS Code أولًا. الإعداد الموجود في `.vscode/launch.json` يمرّر `env.json` تلقائيًا، بما فيه زر Debug فوق `lib/main.dart`؛ وإعداد مساحة العمل في `.vscode/settings.json` يغطي التشغيل الافتراضي أيضًا. بعد تعديل `env.json` أوقف التطبيق ثم ابدأ Debug من جديد؛ Hot Reload لا يقرأ قيم Dart defines الجديدة. لا ترفع `env.json` إلى Git.
+
+بدون VS Code:
 
 ```bash
 flutter run --dart-define-from-file=env.json

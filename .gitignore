@@ -9,7 +9,10 @@ build/
 **/android/**/GeneratedPluginRegistrant.java
 *.iml
 .idea/
-.vscode/
+# Share only project launch/settings; keep personal VS Code files local.
+/.vscode/*
+!/.vscode/launch.json
+!/.vscode/settings.json
 coverage/
 
 # ملاحظة: مجلدات المنصات (android/ ios/ …) مُتتبَّعة في Git.

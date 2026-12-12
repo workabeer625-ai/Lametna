@@ -10,27 +10,37 @@
 class Env {
   const Env._();
 
-  static const String supabaseUrl =
-      String.fromEnvironment('SUPABASE_URL', defaultValue: '');
+  static const String supabaseUrl = String.fromEnvironment(
+    'SUPABASE_URL',
+    defaultValue: '',
+  );
 
-  static const String supabaseAnonKey =
-      String.fromEnvironment('SUPABASE_ANON_KEY', defaultValue: '');
+  static const String supabaseAnonKey = String.fromEnvironment(
+    'SUPABASE_ANON_KEY',
+    defaultValue: '',
+  );
 
-  static const String appEnv =
-      String.fromEnvironment('APP_ENV', defaultValue: 'dev');
+  static const String appEnv = String.fromEnvironment(
+    'APP_ENV',
+    defaultValue: 'dev',
+  );
 
   /// رابط تحميل التطبيق — يظهر داخل رسالة الدعوة إن ضُبط.
   /// اضبطه في env.json: "APP_DOWNLOAD_URL": "https://..."
-  static const String downloadUrl =
-      String.fromEnvironment('APP_DOWNLOAD_URL', defaultValue: '');
+  static const String downloadUrl = String.fromEnvironment(
+    'APP_DOWNLOAD_URL',
+    defaultValue: '',
+  );
 
   static bool get hasDownloadUrl => downloadUrl.startsWith('http');
 
   /// أصل روابط الدعوة القابلة للنقر (صفحة الهبوط في مجلد landing/).
   /// اضبطه في env.json: "APP_LINK_BASE": "https://lametna.vercel.app"
   /// الرابط الناتج: https://lametna.vercel.app/r/AB12CD
-  static const String linkBase =
-      String.fromEnvironment('APP_LINK_BASE', defaultValue: '');
+  static const String linkBase = String.fromEnvironment(
+    'APP_LINK_BASE',
+    defaultValue: '',
+  );
 
   static bool get hasLinkBase => linkBase.startsWith('http');
 
@@ -51,5 +61,6 @@ class Env {
   /// رسالة واضحة عند نسيان ضبط المتغيرات بدل انهيار غامض.
   static String get missingConfigMessage =>
       'لم يتم ضبط SUPABASE_URL / SUPABASE_ANON_KEY.\n'
-      'شغّل التطبيق بـ --dart-define-from-file=env.json (انظر .env.example).';
+      'إذا لم يكن env.json موجودًا، انسخ env.example.json وضع القيم العامة '
+      'من Supabase فيه. ثم أوقف التطبيق وشغّله من زر Debug في VS Code.';
 }

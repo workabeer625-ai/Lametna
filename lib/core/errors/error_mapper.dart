@@ -115,10 +115,21 @@ class ErrorMapper {
 
   static AppException map(Object error) {
     if (error is AppException) return error;
-    if (error is SocketException) return NetworkException(error);
+    if (error is SocketException) {
+      return _isDnsFailure(error.toString())
+          ? _dnsError(error)
+          : NetworkException(error);
+    }
 
     if (error is AuthException) {
       final String m = error.message.toLowerCase();
+      // GoTrue wraps transport failures (and their URL) in this exception.
+      if (_isDnsFailure(m)) return _dnsError(error);
+      if (error is AuthRetryableFetchException && error.statusCode != null) {
+        return _serverError(error);
+      }
+      if (_isTransportFailure(m)) return NetworkException(error);
+      if (error is AuthRetryableFetchException) return _serverError(error);
       if (m.contains('invalid login')) {
         return const AppException(
           'INVALID_CREDENTIALS',
@@ -212,7 +223,8 @@ class ErrorMapper {
       );
     }
 
-    final String code = _extractCode(error.toString());
+    final String description = error.toString();
+    final String code = _extractCode(description);
     final List<String>? known = _messages[code];
     if (known != null) {
       return AppException(
@@ -222,6 +234,8 @@ class ErrorMapper {
         cause: error,
       );
     }
+    if (_isDnsFailure(description)) return _dnsError(error);
+    if (_isTransportFailure(description)) return NetworkException(error);
 
     return AppException(
       'UNKNOWN',
@@ -230,6 +244,54 @@ class ErrorMapper {
       cause: error,
     );
   }
+
+  static bool _isDnsFailure(String message) {
+    final String m = message.toLowerCase();
+    return m.contains('failed host lookup') ||
+        m.contains('no address associated with hostname') ||
+        m.contains('name or service not known') ||
+        m.contains('temporary failure in name resolution') ||
+        m.contains('nodename nor servname') ||
+        m.contains('getaddrinfo enotfound') ||
+        m.contains('getaddrinfo eai_again') ||
+        m.contains('host not found') ||
+        m.contains('hostname not found') ||
+        m.contains('dns lookup failed') ||
+        m.contains('تعذر إيجاد المضيف') ||
+        m.contains('تعذر ايجاد المضيف') ||
+        m.contains('تعذر العثور على المضيف') ||
+        m.contains('تعذر حل اسم المضيف');
+  }
+
+  static bool _isTransportFailure(String message) {
+    final String m = message.toLowerCase();
+    return m.contains('clientexception') ||
+        m.contains('socketexception') ||
+        m.contains('failed to fetch') ||
+        m.contains('networkerror') ||
+        m.contains('network error') ||
+        m.contains('network is unreachable') ||
+        m.contains('connection refused') ||
+        m.contains('connection reset') ||
+        m.contains('connection timed out') ||
+        m.contains('software caused connection abort');
+  }
+
+  static AppException _dnsError(Object error) => AppException(
+    'DNS_ERROR',
+    messageAr:
+        'تعذر العثور على خادم لمّتنا (DNS). تحقق من اتصال الإنترنت وحاول مجددًا.',
+    messageEn:
+        'Could not resolve the Lametna server (DNS). Check your internet connection and try again.',
+    cause: error,
+  );
+
+  static AppException _serverError(Object error) => AppException(
+    'SERVER_ERROR',
+    messageAr: 'تعذر الاتصال بالخادم. حاول مرة أخرى لاحقًا.',
+    messageEn: 'Could not connect to the server. Please try again later.',
+    cause: error,
+  );
 
   /// أكواد الأخطاء تصل مثل: `SOME_CODE` أو مغلفة برسالة Postgres.
   static String _extractCode(String message) {
