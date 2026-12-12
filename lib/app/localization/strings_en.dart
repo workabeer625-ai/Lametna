@@ -14,7 +14,8 @@ const Map<String, String> enStrings = <String, String>{
   'pause_game': 'Pause game',
   'resume_game': 'Resume match',
   'game_paused': 'Match paused',
-  'game_paused_hint': 'Your answers and points are saved. The remaining time will continue when the host resumes.',
+  'game_paused_hint':
+      'Your answers and points are saved. The remaining time will continue when the host resumes.',
   'next_round': 'Next round',
   'show_final_results': 'Show final results',
   'next_round_in': 'Next round in {seconds}s',
@@ -24,7 +25,8 @@ const Map<String, String> enStrings = <String, String>{
   'score_saved': 'Your points are saved',
   'continuing': 'Continuing…',
   'round_of': 'Round {current} of {total}',
-  'round_transition_hint': 'Anyone can continue now, or wait for the automatic transition.',
+  'round_transition_hint':
+      'Anyone can continue now, or wait for the automatic transition.',
   'your_answer': 'Your answer',
   'waiting_for_resume': 'Waiting for the host to resume',
   'secret_unavailable': 'Could not load your secret word',
@@ -34,7 +36,8 @@ const Map<String, String> enStrings = <String, String>{
   'discover_games': 'Discover games',
   'home_hero_kicker': 'The gathering starts here',
   'home_hero_title': 'Bring your friends…\nmake it legendary!',
-  'home_hero_body': 'Arabic and global party games, private rooms and endless challenges. All you need is your crew.',
+  'home_hero_body':
+      'Arabic and global party games, private rooms and endless challenges. All you need is your crew.',
   'game_catalog_title': 'Pick your game',
   'game_catalog_hint': '25 games. Every one has a story.',
   'games_available': '25 games ready',
@@ -45,21 +48,26 @@ const Map<String, String> enStrings = <String, String>{
   'rejoin_room': 'Return to room',
   'pause_unavailable': 'The match is not running',
   'room_not_found_hint': 'The room may have closed or the match has ended.',
-  'start_round_hint': 'Send your answer before time runs out. The fastest correct answer gets bonus points.',
+  'start_round_hint':
+      'Send your answer before time runs out. The fastest correct answer gets bonus points.',
   'room_playing': 'Match live',
   'room_paused': 'Paused',
   'room_waiting': 'Waiting for players',
   'room_starting': 'Starting',
   'room_finished': 'Match finished',
   'room_cancelled': 'Match cancelled',
-  'offline_saved': 'Your round is saved on the server; it will return automatically when you reconnect.',
+  'offline_saved':
+      'Your round is saved on the server; it will return automatically when you reconnect.',
 
   'app_name': 'Lametna',
   'slogan': 'Lametna brings us together… the game starts here',
 
   'ok': 'OK', 'cancel': 'Cancel', 'save': 'Save', 'close': 'Close',
   'retry': 'Retry', 'next': 'Next', 'back': 'Back', 'done': 'Done',
-  'confirm': 'Confirm', 'delete': 'Delete', 'search': 'Search', 'loading': 'Loading…',
+  'confirm': 'Confirm',
+  'delete': 'Delete',
+  'search': 'Search',
+  'loading': 'Loading…',
   'copy': 'Copy', 'copied': 'Copied', 'share': 'Share', 'refresh': 'Refresh',
   'yes': 'Yes', 'no': 'No', 'optional': 'Optional', 'skip': 'Skip',
   'points': 'pts', 'level': 'Level', 'you': 'You',
@@ -69,7 +77,8 @@ const Map<String, String> enStrings = <String, String>{
   'arabic': 'العربية',
   'english': 'English',
   'welcome_title': 'Welcome to Lametna',
-  'welcome_body': 'Text-based party games with friends and family, from Yemen and all over the world.\n'
+  'welcome_body':
+      'Text-based party games with friends and family, from Yemen and all over the world.\n'
       'No camera, no microphone, no calls.',
   'get_started': 'Get started',
 
@@ -77,7 +86,8 @@ const Map<String, String> enStrings = <String, String>{
   'sign_up': 'Create account',
   'sign_out': 'Sign out',
   'guest_mode': 'Play as guest',
-  'guest_note': 'Play instantly with no email: join any room with a code. '
+  'guest_note':
+      'Play instantly with no email: join any room with a code. '
       'Creating your own room and keeping your points needs a full account later.',
   'email': 'Email',
   'password': 'Password',
@@ -142,7 +152,8 @@ const Map<String, String> enStrings = <String, String>{
   'max_players': 'Max players',
   'join': 'Join',
   'join_as_spectator': 'Join as spectator',
-  'game_in_progress_hint': 'A match is already running. You can join as a spectator and watch.',
+  'game_in_progress_hint':
+      'A match is already running. You can join as a spectator and watch.',
   'leave_room': 'Leave room',
   'leave_confirm': 'Leave this room?',
   'waiting_room': 'Waiting room',
@@ -191,7 +202,8 @@ const Map<String, String> enStrings = <String, String>{
   'correct': 'Correct', 'wrong': 'Wrong',
 
   'apo_letter': 'Letter',
-  'apo_instructions': 'Write a word starting with the letter for every category before time runs out.',
+  'apo_instructions':
+      'Write a word starting with the letter for every category before time runs out.',
   'cat_name': 'Name', 'cat_animal': 'Animal', 'cat_plant': 'Plant',
   'cat_object': 'Object', 'cat_country': 'Country', 'cat_city': 'City',
   'cat_food': 'Food', 'cat_job': 'Job', 'cat_yemeni_city': 'Yemeni city',
@@ -227,7 +239,8 @@ const Map<String, String> enStrings = <String, String>{
   'mafia_partners': 'Your partners',
 
   'who_am_i': 'Who am I?',
-  'who_am_i_hint': 'Hints reveal over time — guess the character before time runs out.',
+  'who_am_i_hint':
+      'Hints reveal over time — guess the character before time runs out.',
   'guess_hint': 'Type your guess',
   'true_false': 'True or False',
   'answer_true': 'True', 'answer_false': 'False',
@@ -263,7 +276,8 @@ const Map<String, String> enStrings = <String, String>{
   'support': 'Contact support',
   'report_problem': 'Report a problem',
   'delete_account': 'Delete account',
-  'delete_account_warning': 'Your name and messages will be hidden permanently. This cannot be undone.',
+  'delete_account_warning':
+      'Your name and messages will be hidden permanently. This cannot be undone.',
   'about': 'About',
   'version': 'Version',
 
@@ -356,8 +370,7 @@ const Map<String, String> enStrings = <String, String>{
   'copy_invite': 'Copy invite message',
   'copy_code': 'Copy code only',
   'invite_copied': 'Invite copied - paste it in your chat',
-  'invite_message':
-      'Come play Lametna! 🎲\nRoom code: {code}',
+  'invite_message': 'Come play Lametna! 🎲\nRoom code: {code}',
   'invite_download': 'Get the app here: {url}',
 
   // ── Support ──
@@ -374,7 +387,8 @@ const Map<String, String> enStrings = <String, String>{
   // ── Guest & account upgrade ──
   'guest_badge': 'Guest',
   'guest_limited_title': 'Creating rooms needs a full account',
-  'guest_limited_body': 'As a guest you can join any room with a code and play '
+  'guest_limited_body':
+      'As a guest you can join any room with a code and play '
       'right away. To create your own room, add an email and a password - you '
       'keep your points and your name, nothing is lost.',
   'upgrade_title': 'Complete your account',
@@ -385,6 +399,7 @@ const Map<String, String> enStrings = <String, String>{
   'later': 'Later',
   'benefit_create_rooms': 'Create your own rooms and invite anyone',
   'benefit_leaderboard': 'Keep your points and appear on the leaderboard',
-  'benefit_restore': 'Recover your account on a new phone or after reinstalling',
+  'benefit_restore':
+      'Recover your account on a new phone or after reinstalling',
   'benefit_devices': 'Sign in from any device with the same account',
 };

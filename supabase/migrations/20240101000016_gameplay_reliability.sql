@@ -1190,6 +1190,27 @@ returns text language sql immutable as $$
       'أإآىةؤئ', 'ااايهوي'), '\s+', ' ', 'g')));
 $$;
 
+-- The Arabic definite article is optional in fuzzy answers (الذهب / ذهب),
+-- but never strip short words such as الله or treat a different word as exact.
+create or replace function public.answer_matches(p_given text, p_answer text, p_alt text[], p_fuzzy boolean default false)
+returns boolean language sql stable security definer set search_path = public, extensions as $$
+  with normalized as (
+    select public.normalize_ar(p_given) as given, public.normalize_ar(coalesce(p_answer,'')) as answer
+  )
+  select case
+    when given = '' then false
+    when given = answer then true
+    when exists (select 1 from unnest(coalesce(p_alt,'{}'::text[])) a
+                  where public.normalize_ar(a) = given) then true
+    when p_fuzzy and answer <> '' and (
+      (char_length(given) > 4 and left(given,2) = 'ال' and substr(given,3) = answer)
+      or (char_length(answer) > 4 and left(answer,2) = 'ال' and substr(answer,3) = given)
+      or extensions.similarity(given,answer) >= 0.72
+    ) then true
+    else false
+  end from normalized;
+$$;
+
 -- Fix an incorrect Oman flag in the bundled question bank; do not change user-created questions.
 update public.questions set body = '🇴🇲 ما هذه الدولة؟'
 where game_key='flags' and locale='ar' and body='🇶🇦 ما هذه الدولة؟' and answer='عُمان';

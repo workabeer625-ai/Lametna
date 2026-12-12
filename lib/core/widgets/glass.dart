@@ -43,8 +43,9 @@ class GlassCard extends StatelessWidget {
     final Color t = tint ?? AppColors.white;
     final double to = tintOpacity ?? (isDark ? 0.08 : 0.72);
     final double bo = borderOpacity ?? (isDark ? 0.12 : 0.55);
-    final Color borderColor =
-        isDark ? Colors.white.op(bo) : AppColors.white.op(bo);
+    final Color borderColor = isDark
+        ? Colors.white.op(bo)
+        : AppColors.white.op(bo);
     final BorderRadius br = BorderRadius.circular(radius);
 
     Widget surface = ClipRRect(
@@ -73,7 +74,12 @@ class GlassCard extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: br,
         boxShadow: glowColor != null
-            ? AppTheme.glow(glowColor!, opacity: isDark ? 0.26 : 0.20, blur: 32, y: 14)
+            ? AppTheme.glow(
+                glowColor!,
+                opacity: isDark ? 0.26 : 0.20,
+                blur: 32,
+                y: 14,
+              )
             : AppTheme.lift(isDark),
       ),
       child: surface,
@@ -109,8 +115,7 @@ class GlassIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color fg = color ??
-        (isDark ? AppColors.inkLight : AppColors.coffee);
+    final Color fg = color ?? (isDark ? AppColors.inkLight : AppColors.coffee);
 
     final Widget button = Pressable(
       onTap: onTap,
@@ -127,7 +132,9 @@ class GlassIconButton extends StatelessWidget {
                 child: Container(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isDark ? Colors.white.op(0.07) : AppColors.white.op(0.8),
+                    color: isDark
+                        ? Colors.white.op(0.07)
+                        : AppColors.white.op(0.8),
                     border: Border.all(
                       color: isDark
                           ? Colors.white.op(0.14)
@@ -148,8 +155,12 @@ class GlassIconButton extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: AppColors.rose,
-                    boxShadow: AppTheme.glow(AppColors.rose,
-                        opacity: 0.8, blur: 10, y: 0),
+                    boxShadow: AppTheme.glow(
+                      AppColors.rose,
+                      opacity: 0.8,
+                      blur: 10,
+                      y: 0,
+                    ),
                   ),
                 ),
               ),

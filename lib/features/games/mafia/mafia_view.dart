@@ -33,7 +33,8 @@ class MafiaGame extends GameDefinition {
   bool get hasSecretRoles => true;
 
   @override
-  Widget buildRound(BuildContext context, GameRoundContext ctx) => _MafiaRoundView(ctx: ctx);
+  Widget buildRound(BuildContext context, GameRoundContext ctx) =>
+      _MafiaRoundView(ctx: ctx);
 
   @override
   Widget? buildRoundResult(BuildContext context, GameRoundContext ctx) =>
@@ -68,8 +69,8 @@ class _MafiaRoundView extends StatelessWidget {
             child: role == null
                 ? const Center(child: CircularProgressIndicator())
                 : (isNight
-                    ? _NightView(ctx: ctx, role: role)
-                    : _DayVoteView(ctx: ctx, role: role)),
+                      ? _NightView(ctx: ctx, role: role)
+                      : _DayVoteView(ctx: ctx, role: role)),
           ),
         ),
       ],
@@ -83,41 +84,41 @@ class _PhaseBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnimatedContainer(
-        duration: const Duration(milliseconds: 500),
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.centerRight,
-            end: Alignment.centerLeft,
-            colors: isNight
-                ? <Color>[AppColors.night, AppColors.plum]
-                : <Color>[AppColors.goldLight, AppColors.amber],
-          ),
-          boxShadow: AppTheme.glow(
-            isNight ? AppColors.plum : AppColors.amber,
-            opacity: 0.32,
-            blur: 22,
-            y: 6,
+    duration: const Duration(milliseconds: 500),
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(vertical: 12),
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.centerRight,
+        end: Alignment.centerLeft,
+        colors: isNight
+            ? <Color>[AppColors.night, AppColors.plum]
+            : <Color>[AppColors.goldLight, AppColors.amber],
+      ),
+      boxShadow: AppTheme.glow(
+        isNight ? AppColors.plum : AppColors.amber,
+        opacity: 0.32,
+        blur: 22,
+        y: 6,
+      ),
+    ),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: <Widget>[
+        Text(isNight ? '🌙' : '☀️', style: const TextStyle(fontSize: 22)),
+        const SizedBox(width: 10),
+        Text(
+          isNight ? context.l10n.t('night_phase') : context.l10n.t('day_phase'),
+          style: TextStyle(
+            fontFamily: AppTheme.fontDisplay,
+            color: isNight ? AppColors.white : AppColors.espresso,
+            fontWeight: FontWeight.w900,
+            fontSize: 16,
           ),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            Text(isNight ? '🌙' : '☀️', style: const TextStyle(fontSize: 22)),
-            const SizedBox(width: 10),
-            Text(
-              isNight ? context.l10n.t('night_phase') : context.l10n.t('day_phase'),
-              style: TextStyle(
-                fontFamily: AppTheme.fontDisplay,
-                color: isNight ? AppColors.white : AppColors.espresso,
-                fontWeight: FontWeight.w900,
-                fontSize: 16,
-              ),
-            ),
-          ],
-        ),
-      );
+      ],
+    ),
+  );
 }
 
 /// بطاقة الدور — تظهر لصاحبها فقط.
@@ -150,8 +151,11 @@ class MyRoleCard extends StatelessWidget {
                   color: AppColors.white.op(0.18),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(isMafia ? Icons.masks_rounded : Icons.shield_rounded,
-                    size: 21, color: AppColors.white),
+                child: Icon(
+                  isMafia ? Icons.masks_rounded : Icons.shield_rounded,
+                  size: 21,
+                  color: AppColors.white,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -210,22 +214,26 @@ class MyRoleCard extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: role.partners
-                  .map((MafiaPartner p) => Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: AppColors.white.op(0.2),
-                          borderRadius: BorderRadius.circular(100),
+                  .map(
+                    (MafiaPartner p) => Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.white.op(0.2),
+                        borderRadius: BorderRadius.circular(100),
+                      ),
+                      child: Text(
+                        p.nickname,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.white,
                         ),
-                        child: Text(
-                          p.nickname,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.white,
-                          ),
-                        ),
-                      ))
+                      ),
+                    ),
+                  )
                   .toList(),
             ),
           ],
@@ -264,7 +272,8 @@ class _TargetTile extends StatelessWidget {
           color: isDark ? AppColors.white.op(0.05) : AppColors.white.op(0.66),
           borderRadius: BorderRadius.circular(AppTheme.rMd),
           border: Border.all(
-              color: (isDark ? AppColors.white : AppColors.coffee).op(0.10)),
+            color: (isDark ? AppColors.white : AppColors.coffee).op(0.10),
+          ),
         ),
         child: Row(
           children: <Widget>[
@@ -276,13 +285,19 @@ class _TargetTile extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                    fontSize: 14.5, fontWeight: FontWeight.w800, color: ink),
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w800,
+                  color: ink,
+                ),
               ),
             ),
             Pressable(
               onTap: onTap,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 9,
+                ),
                 decoration: BoxDecoration(
                   gradient: AppGradients.from(tone),
                   borderRadius: BorderRadius.circular(100),
@@ -324,7 +339,9 @@ class _NightView extends StatelessWidget {
     } catch (e) {
       if (context.mounted) {
         context.showSnack(
-            ErrorMapper.map(e).localized(context.l10n.languageCode), error: true);
+          ErrorMapper.map(e).localized(context.l10n.languageCode),
+          error: true,
+        );
       }
     }
   }
@@ -359,7 +376,10 @@ class _NightView extends StatelessWidget {
                     l10n.t('night_hint'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                        fontSize: 13.5, fontWeight: FontWeight.w600, color: muted),
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                      color: muted,
+                    ),
                   ),
                 ],
               ),
@@ -387,8 +407,9 @@ class _NightView extends StatelessWidget {
                       .op(isDark ? 0.18 : 0.14),
                   borderRadius: BorderRadius.circular(AppTheme.rMd),
                   border: Border.all(
-                      color: (investigation ? AppColors.danger : AppColors.green)
-                          .op(0.4)),
+                    color: (investigation ? AppColors.danger : AppColors.green)
+                        .op(0.4),
+                  ),
                 ),
                 child: Row(
                   children: <Widget>[
@@ -407,9 +428,10 @@ class _NightView extends StatelessWidget {
                           Text(
                             l10n.t('investigation_result'),
                             style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                                color: muted),
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: muted,
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Text(
@@ -436,11 +458,21 @@ class _NightView extends StatelessWidget {
     }
 
     final List<RoomPlayer> targets = ctx.state.alivePlayers
-        .where((RoomPlayer p) =>
-            role.role != MafiaRole.detective || p.userId != ctx.myUserId)
-        .where((RoomPlayer p) => role.role != MafiaRole.mafia || p.userId != ctx.myUserId)
-        .where((RoomPlayer p) => role.role != MafiaRole.mafia ||
-            !role.partners.any((MafiaPartner partner) => partner.userId == p.userId))
+        .where(
+          (RoomPlayer p) =>
+              role.role != MafiaRole.detective || p.userId != ctx.myUserId,
+        )
+        .where(
+          (RoomPlayer p) =>
+              role.role != MafiaRole.mafia || p.userId != ctx.myUserId,
+        )
+        .where(
+          (RoomPlayer p) =>
+              role.role != MafiaRole.mafia ||
+              !role.partners.any(
+                (MafiaPartner partner) => partner.userId == p.userId,
+              ),
+        )
         .toList();
 
     final Color tone = switch (role.role) {
@@ -472,13 +504,15 @@ class _NightView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        ...targets.map((RoomPlayer p) => _TargetTile(
-              player: p,
-              actionLabel: l10n.t('confirm'),
-              icon: icon,
-              tone: tone,
-              onTap: () => _act(context, p.userId),
-            )),
+        ...targets.map(
+          (RoomPlayer p) => _TargetTile(
+            player: p,
+            actionLabel: l10n.t('confirm'),
+            icon: icon,
+            tone: tone,
+            onTap: () => _act(context, p.userId),
+          ),
+        ),
       ],
     );
   }
@@ -521,23 +555,30 @@ class _DayVoteView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        ...targets.map((RoomPlayer p) => _TargetTile(
-              player: p,
-              actionLabel: l10n.t('vote'),
-              icon: Icons.how_to_vote_rounded,
-              tone: AppColors.rose,
-              onTap: () async {
-                try {
-                  await ctx.controller.castVote(kind: 'lynch', targetUser: p.userId);
-                  if (context.mounted) context.showSnack(l10n.t('your_vote'));
-                } catch (e) {
-                  if (context.mounted) {
-                    context.showSnack(
-                        ErrorMapper.map(e).localized(l10n.languageCode), error: true);
-                  }
+        ...targets.map(
+          (RoomPlayer p) => _TargetTile(
+            player: p,
+            actionLabel: l10n.t('vote'),
+            icon: Icons.how_to_vote_rounded,
+            tone: AppColors.rose,
+            onTap: () async {
+              try {
+                await ctx.controller.castVote(
+                  kind: 'lynch',
+                  targetUser: p.userId,
+                );
+                if (context.mounted) context.showSnack(l10n.t('your_vote'));
+              } catch (e) {
+                if (context.mounted) {
+                  context.showSnack(
+                    ErrorMapper.map(e).localized(l10n.languageCode),
+                    error: true,
+                  );
                 }
-              },
-            )),
+              }
+            },
+          ),
+        ),
       ],
     );
   }
@@ -587,7 +628,8 @@ class _MafiaResultView extends StatelessWidget {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final Color ink = isDark ? AppColors.inkLight : AppColors.inkDark;
 
-    final Map<String, dynamic> result = ctx.state.round?.result ?? <String, dynamic>{};
+    final Map<String, dynamic> result =
+        ctx.state.round?.result ?? <String, dynamic>{};
     final String stage = '${result['stage'] ?? ''}';
 
     String emoji;
@@ -654,11 +696,15 @@ class _MafiaResultView extends StatelessWidget {
                     const SizedBox(height: 26),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 22, vertical: 14),
+                        horizontal: 22,
+                        vertical: 14,
+                      ),
                       decoration: BoxDecoration(
-                        gradient: AppGradients.from(winningSide == 'mafia'
-                            ? AppColors.danger
-                            : AppColors.green),
+                        gradient: AppGradients.from(
+                          winningSide == 'mafia'
+                              ? AppColors.danger
+                              : AppColors.green,
+                        ),
                         borderRadius: BorderRadius.circular(100),
                         boxShadow: AppTheme.glow(
                           winningSide == 'mafia'

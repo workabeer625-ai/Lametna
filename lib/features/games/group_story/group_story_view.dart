@@ -27,7 +27,8 @@ class GroupStoryGame extends GameDefinition {
   String get key => gameKey;
 
   @override
-  Widget buildRound(BuildContext context, GameRoundContext ctx) => _StoryRoundView(ctx: ctx);
+  Widget buildRound(BuildContext context, GameRoundContext ctx) =>
+      _StoryRoundView(ctx: ctx);
 
   @override
   Widget? buildRoundResult(BuildContext context, GameRoundContext ctx) {
@@ -37,7 +38,8 @@ class GroupStoryGame extends GameDefinition {
     final Color muted = isDark ? AppColors.mutedLight : AppColors.mutedDark;
 
     final Map<String, dynamic>? result = ctx.state.round?.result;
-    final List<dynamic> lines = (result?['lines'] as List<dynamic>?) ?? <dynamic>[];
+    final List<dynamic> lines =
+        (result?['lines'] as List<dynamic>?) ?? <dynamic>[];
     final String? best = result?['best'] as String?;
 
     return ListView(
@@ -56,8 +58,9 @@ class GroupStoryGame extends GameDefinition {
         ),
         const SizedBox(height: 16),
         ...List<Widget>.generate(lines.length, (int i) {
-          final Map<String, dynamic> line =
-              Map<String, dynamic>.from(lines[i] as Map<dynamic, dynamic>);
+          final Map<String, dynamic> line = Map<String, dynamic>.from(
+            lines[i] as Map<dynamic, dynamic>,
+          );
           final bool isBest = line['user_id'] == best;
 
           return Padding(
@@ -71,17 +74,23 @@ class GroupStoryGame extends GameDefinition {
                   color: isBest
                       ? AppColors.gold.op(isDark ? 0.16 : 0.12)
                       : (isDark
-                          ? AppColors.white.op(0.05)
-                          : AppColors.white.op(0.64)),
+                            ? AppColors.white.op(0.05)
+                            : AppColors.white.op(0.64)),
                   borderRadius: BorderRadius.circular(AppTheme.rMd),
                   border: Border.all(
                     color: isBest
                         ? AppColors.gold.op(0.45)
-                        : (isDark ? AppColors.white : AppColors.coffee).op(0.10),
+                        : (isDark ? AppColors.white : AppColors.coffee).op(
+                            0.10,
+                          ),
                   ),
                   boxShadow: isBest
-                      ? AppTheme.glow(AppColors.gold,
-                          opacity: 0.22, blur: 18, y: 6)
+                      ? AppTheme.glow(
+                          AppColors.gold,
+                          opacity: 0.22,
+                          blur: 18,
+                          y: 6,
+                        )
                       : null,
                 ),
                 child: Row(
@@ -98,18 +107,20 @@ class GroupStoryGame extends GameDefinition {
                           Text(
                             '${line['text']}',
                             style: TextStyle(
-                                fontSize: 14,
-                                height: 1.45,
-                                fontWeight: FontWeight.w700,
-                                color: ink),
+                              fontSize: 14,
+                              height: 1.45,
+                              fontWeight: FontWeight.w700,
+                              color: ink,
+                            ),
                           ),
                           const SizedBox(height: 5),
                           Text(
                             '${line['nickname']}',
                             style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                                color: muted),
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: muted,
+                            ),
                           ),
                         ],
                       ),
@@ -128,7 +139,7 @@ class GroupStoryGame extends GameDefinition {
 /// أفضل جواب — نفس محرك «القصة الجماعية»: كتابة ثم تصويت.
 class BestAnswerGame extends GroupStoryGame {
   const BestAnswerGame()
-      : super(gameKey: GameKeys.bestAnswer, titleKey: 'best_answer');
+    : super(gameKey: GameKeys.bestAnswer, titleKey: 'best_answer');
 }
 
 class _StoryRoundView extends StatefulWidget {
@@ -157,15 +168,22 @@ class _StoryRoundViewState extends State<_StoryRoundView> {
     final String? problem = ContentFilter.validate(text, maxLength: 200);
     if (problem != null) {
       context.showSnack(
-          ErrorMapper.map(Exception(problem)).localized(l10n.languageCode), error: true);
+        ErrorMapper.map(Exception(problem)).localized(l10n.languageCode),
+        error: true,
+      );
       return;
     }
     setState(() => _busy = true);
     try {
-      await widget.ctx.controller.submitAnswer(<String, dynamic>{'value': text});
+      await widget.ctx.controller.submitAnswer(<String, dynamic>{
+        'value': text,
+      });
     } catch (e) {
       if (mounted) {
-        context.showSnack(ErrorMapper.map(e).localized(l10n.languageCode), error: true);
+        context.showSnack(
+          ErrorMapper.map(e).localized(l10n.languageCode),
+          error: true,
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -205,8 +223,12 @@ class _StoryRoundViewState extends State<_StoryRoundView> {
                   decoration: BoxDecoration(
                     gradient: AppGradients.coffee,
                     borderRadius: BorderRadius.circular(AppTheme.rLg),
-                    boxShadow: AppTheme.glow(AppColors.coffee,
-                        opacity: 0.26, blur: 22, y: 8),
+                    boxShadow: AppTheme.glow(
+                      AppColors.coffee,
+                      opacity: 0.26,
+                      blur: 22,
+                      y: 8,
+                    ),
                   ),
                   child: Text(
                     '${round.prompt['opening'] ?? ''}',
@@ -227,14 +249,18 @@ class _StoryRoundViewState extends State<_StoryRoundView> {
                   maxLength: 200,
                   maxLines: 3,
                   style: TextStyle(
-                      fontSize: 15,
-                      height: 1.45,
-                      fontWeight: FontWeight.w700,
-                      color: ink),
+                    fontSize: 15,
+                    height: 1.45,
+                    fontWeight: FontWeight.w700,
+                    color: ink,
+                  ),
                   decoration: InputDecoration(
                     hintText: l10n.t('story_write'),
                     hintStyle: TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w600, color: muted),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: muted,
+                    ),
                     counterText: '',
                     filled: false,
                     border: InputBorder.none,
@@ -287,8 +313,10 @@ class _StoryRoundViewState extends State<_StoryRoundView> {
                       : AppColors.white.op(0.66),
                   borderRadius: BorderRadius.circular(AppTheme.rMd),
                   border: Border.all(
-                      color: (isDark ? AppColors.white : AppColors.coffee)
-                          .op(0.10)),
+                    color: (isDark ? AppColors.white : AppColors.coffee).op(
+                      0.10,
+                    ),
+                  ),
                 ),
                 child: Row(
                   children: <Widget>[
@@ -299,18 +327,20 @@ class _StoryRoundViewState extends State<_StoryRoundView> {
                           Text(
                             '${line['text']}',
                             style: TextStyle(
-                                fontSize: 14,
-                                height: 1.45,
-                                fontWeight: FontWeight.w700,
-                                color: ink),
+                              fontSize: 14,
+                              height: 1.45,
+                              fontWeight: FontWeight.w700,
+                              color: ink,
+                            ),
                           ),
                           const SizedBox(height: 5),
                           Text(
                             '${line['nickname']}',
                             style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                                color: muted),
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
+                              color: muted,
+                            ),
                           ),
                         ],
                       ),
@@ -321,7 +351,9 @@ class _StoryRoundViewState extends State<_StoryRoundView> {
                         onTap: voted
                             ? null
                             : () => widget.ctx.controller.castVote(
-                                kind: 'story_line', targetUser: userId),
+                                kind: 'story_line',
+                                targetUser: userId,
+                              ),
                         child: Container(
                           width: 44,
                           height: 44,

@@ -47,6 +47,10 @@ begin
     (v_room,v_host,1,true),(v_room,v_guest,2,true),
     (v_vote_room,v_host,1,true),(v_vote_room,v_guest,2,true);
 
+  perform pg_temp.assert(public.answer_matches('الذهب','ذهب','{}',true),'fuzzy Arabic accepts the definite article');
+  perform pg_temp.assert(not public.answer_matches('الذهب','ذهب','{}',false),'strict Arabic keeps distinct words');
+  perform pg_temp.assert(not public.answer_matches('الله','له','{}',true),'fuzzy Arabic does not strip short words');
+
   perform pg_temp.as_user(v_host);
   v_s := public.start_game(v_room,2);
   perform pg_temp.assert(v_s.status='running' and v_s.current_round=1,'match starts at round one');

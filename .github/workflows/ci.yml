@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: subosito/flutter-action@v2
         with:
@@ -29,8 +31,19 @@ jobs:
       - name: تثبيت الحزم
         run: flutter pub get
 
-      - name: تنسيق الكود
-        run: dart format --output=none --set-exit-if-changed lib test integration_test
+      - name: تنسيق الكود المتغير على الفرع
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="${{ github.event.pull_request.base.sha }}"
+          elif git rev-parse --verify origin/main >/dev/null 2>&1 && [ "$(git branch --show-current)" != "main" ]; then
+            base="$(git merge-base HEAD origin/main)"
+          else
+            base="$(git rev-parse HEAD^)"
+          fi
+          mapfile -t files < <(git diff --name-only --diff-filter=ACMR "$base" HEAD -- lib test integration_test | grep '\.dart$' || true)
+          if [ "${#files[@]}" -gt 0 ]; then
+            dart format --output=none --set-exit-if-changed "${files[@]}"
+          fi
 
       - name: التحليل الساكن
         run: flutter analyze

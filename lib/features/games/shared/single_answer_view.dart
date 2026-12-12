@@ -36,7 +36,8 @@ class _SingleAnswerGame extends GameDefinition {
   String get key => gameKey;
 
   @override
-  Widget buildRound(BuildContext context, GameRoundContext ctx) => _SingleAnswerRoundView(
+  Widget buildRound(BuildContext context, GameRoundContext ctx) =>
+      _SingleAnswerRoundView(
         ctx: ctx,
         titleKey: titleKey,
         hintKey: hintKey,
@@ -51,144 +52,144 @@ class _SingleAnswerGame extends GameDefinition {
 
 class TrueFalseGame extends _SingleAnswerGame {
   const TrueFalseGame()
-      : super(
-          gameKey: GameKeys.trueFalse,
-          titleKey: 'true_false',
-          hintKey: 'true_false',
-          choicesFromPrompt: true,
-        );
+    : super(
+        gameKey: GameKeys.trueFalse,
+        titleKey: 'true_false',
+        hintKey: 'true_false',
+        choicesFromPrompt: true,
+      );
 }
 
 class GuessWordGame extends _SingleAnswerGame {
   const GuessWordGame()
-      : super(
-          gameKey: GameKeys.guessWord,
-          titleKey: 'guess_word',
-          hintKey: 'guess_hint',
-          progressiveHints: true,
-        );
+    : super(
+        gameKey: GameKeys.guessWord,
+        titleKey: 'guess_word',
+        hintKey: 'guess_hint',
+        progressiveHints: true,
+      );
 }
 
 class ProverbsGame extends _SingleAnswerGame {
   const ProverbsGame()
-      : super(
-          gameKey: GameKeys.proverbs,
-          titleKey: 'proverbs',
-          hintKey: 'proverbs_hint',
-        );
+    : super(
+        gameKey: GameKeys.proverbs,
+        titleKey: 'proverbs',
+        hintKey: 'proverbs_hint',
+      );
 }
 
 class WhoAmIGame extends _SingleAnswerGame {
   const WhoAmIGame()
-      : super(
-          gameKey: GameKeys.whoAmI,
-          titleKey: 'who_am_i',
-          hintKey: 'who_am_i_hint',
-          progressiveHints: true,
-        );
+    : super(
+        gameKey: GameKeys.whoAmI,
+        titleKey: 'who_am_i',
+        hintKey: 'who_am_i_hint',
+        progressiveHints: true,
+      );
 }
 
 // --- ألعاب الاختيار من متعدد (ترحيل 0012) ---
 
 class CapitalsGame extends _SingleAnswerGame {
   const CapitalsGame()
-      : super(
-          gameKey: GameKeys.capitals,
-          titleKey: 'capitals',
-          hintKey: 'capitals_hint',
-          choicesFromPrompt: true,
-        );
+    : super(
+        gameKey: GameKeys.capitals,
+        titleKey: 'capitals',
+        hintKey: 'capitals_hint',
+        choicesFromPrompt: true,
+      );
 }
 
 class FlagsGame extends _SingleAnswerGame {
   const FlagsGame()
-      : super(
-          gameKey: GameKeys.flags,
-          titleKey: 'flags',
-          hintKey: 'flags_hint',
-          choicesFromPrompt: true,
-        );
+    : super(
+        gameKey: GameKeys.flags,
+        titleKey: 'flags',
+        hintKey: 'flags_hint',
+        choicesFromPrompt: true,
+      );
 }
 
 class IslamicGame extends _SingleAnswerGame {
   const IslamicGame()
-      : super(
-          gameKey: GameKeys.islamic,
-          titleKey: 'islamic',
-          hintKey: 'islamic_hint',
-          choicesFromPrompt: true,
-        );
+    : super(
+        gameKey: GameKeys.islamic,
+        titleKey: 'islamic',
+        hintKey: 'islamic_hint',
+        choicesFromPrompt: true,
+      );
 }
 
 class SportsGame extends _SingleAnswerGame {
   const SportsGame()
-      : super(
-          gameKey: GameKeys.sports,
-          titleKey: 'sports',
-          hintKey: 'sports_hint',
-          choicesFromPrompt: true,
-        );
+    : super(
+        gameKey: GameKeys.sports,
+        titleKey: 'sports',
+        hintKey: 'sports_hint',
+        choicesFromPrompt: true,
+      );
 }
 
 class HistoryGame extends _SingleAnswerGame {
   const HistoryGame()
-      : super(
-          gameKey: GameKeys.history,
-          titleKey: 'history',
-          hintKey: 'history_hint',
-          choicesFromPrompt: true,
-        );
+    : super(
+        gameKey: GameKeys.history,
+        titleKey: 'history',
+        hintKey: 'history_hint',
+        choicesFromPrompt: true,
+      );
 }
 
 // --- ألعاب الإجابة النصية (ترحيل 0012) ---
 
 class RiddlesGame extends _SingleAnswerGame {
   const RiddlesGame()
-      : super(
-          gameKey: GameKeys.riddles,
-          titleKey: 'riddles',
-          hintKey: 'riddles_hint',
-          progressiveHints: true,
-        );
+    : super(
+        gameKey: GameKeys.riddles,
+        titleKey: 'riddles',
+        hintKey: 'riddles_hint',
+        progressiveHints: true,
+      );
 }
 
 class EmojiPuzzleGame extends _SingleAnswerGame {
   const EmojiPuzzleGame()
-      : super(
-          gameKey: GameKeys.emojiPuzzle,
-          titleKey: 'emoji_puzzle',
-          hintKey: 'emoji_puzzle_hint',
-          progressiveHints: true,
-        );
+    : super(
+        gameKey: GameKeys.emojiPuzzle,
+        titleKey: 'emoji_puzzle',
+        hintKey: 'emoji_puzzle_hint',
+        progressiveHints: true,
+      );
 }
 
 class NeverHaveIGame extends _SingleAnswerGame {
   const NeverHaveIGame()
-      : super(
-          gameKey: GameKeys.neverHaveI,
-          titleKey: 'never_have_i',
-          hintKey: 'never_have_i_hint',
-          choicesFromPrompt: true,
-        );
+    : super(
+        gameKey: GameKeys.neverHaveI,
+        titleKey: 'never_have_i',
+        hintKey: 'never_have_i_hint',
+        choicesFromPrompt: true,
+      );
 }
 
 class WouldYouRatherGame extends _SingleAnswerGame {
   const WouldYouRatherGame()
-      : super(
-          gameKey: GameKeys.wouldYouRather,
-          titleKey: 'would_you_rather',
-          hintKey: 'would_you_rather_hint',
-          choicesFromPrompt: true,
-        );
+    : super(
+        gameKey: GameKeys.wouldYouRather,
+        titleKey: 'would_you_rather',
+        hintKey: 'would_you_rather_hint',
+        choicesFromPrompt: true,
+      );
 }
 
 class FastMathGame extends _SingleAnswerGame {
   const FastMathGame()
-      : super(
-          gameKey: GameKeys.fastMath,
-          titleKey: 'fast_math',
-          hintKey: 'fast_math_hint',
-        );
+    : super(
+        gameKey: GameKeys.fastMath,
+        titleKey: 'fast_math',
+        hintKey: 'fast_math_hint',
+      );
 }
 
 // ---------------------------------------------------------------------------
@@ -209,10 +210,12 @@ class _SingleAnswerRoundView extends ConsumerStatefulWidget {
   final bool progressiveHints;
 
   @override
-  ConsumerState<_SingleAnswerRoundView> createState() => _SingleAnswerRoundViewState();
+  ConsumerState<_SingleAnswerRoundView> createState() =>
+      _SingleAnswerRoundViewState();
 }
 
-class _SingleAnswerRoundViewState extends ConsumerState<_SingleAnswerRoundView> {
+class _SingleAnswerRoundViewState
+    extends ConsumerState<_SingleAnswerRoundView> {
   final TextEditingController _controller = TextEditingController();
   bool _busy = false;
 
@@ -227,19 +230,28 @@ class _SingleAnswerRoundViewState extends ConsumerState<_SingleAnswerRoundView> 
   Future<void> _submit(String value) async {
     final AppLocalizations l10n = context.l10n;
     final String answer = value.trim();
-    final String? problem =
-        ContentFilter.validate(answer, maxLength: AppConstants.maxAnswerLength);
+    final String? problem = ContentFilter.validate(
+      answer,
+      maxLength: AppConstants.maxAnswerLength,
+    );
     if (problem != null) {
       context.showSnack(
-          ErrorMapper.map(Exception(problem)).localized(l10n.languageCode), error: true);
+        ErrorMapper.map(Exception(problem)).localized(l10n.languageCode),
+        error: true,
+      );
       return;
     }
     setState(() => _busy = true);
     try {
-      await widget.ctx.controller.submitAnswer(<String, dynamic>{'value': answer});
+      await widget.ctx.controller.submitAnswer(<String, dynamic>{
+        'value': answer,
+      });
     } catch (e) {
       if (mounted) {
-        context.showSnack(ErrorMapper.map(e).localized(l10n.languageCode), error: true);
+        context.showSnack(
+          ErrorMapper.map(e).localized(l10n.languageCode),
+          error: true,
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -254,8 +266,15 @@ class _SingleAnswerRoundViewState extends ConsumerState<_SingleAnswerRoundView> 
     if (round.startsAt == null) return 1;
     final int total = round.endsAt.difference(round.startsAt!).inSeconds;
     if (total <= 0) return round.hints.length;
-    final int elapsed = ref.read(serverClockProvider).now().difference(round.startsAt!.toUtc()).inSeconds;
-    final int step = (total / (round.hints.length + 1)).ceil().clamp(1, total).toInt();
+    final int elapsed = ref
+        .read(serverClockProvider)
+        .now()
+        .difference(round.startsAt!.toUtc())
+        .inSeconds;
+    final int step = (total / (round.hints.length + 1))
+        .ceil()
+        .clamp(1, total)
+        .toInt();
     return (elapsed ~/ step + 1).clamp(1, round.hints.length).toInt();
   }
 
@@ -345,8 +364,8 @@ class _SingleAnswerRoundViewState extends ConsumerState<_SingleAnswerRoundView> 
             if (widget.choicesFromPrompt && choices.isNotEmpty)
               Column(
                 children: List<Widget>.generate(choices.length, (int i) {
-                  final Color tone = AppColors
-                      .playful[(i * 2) % AppColors.playful.length];
+                  final Color tone =
+                      AppColors.playful[(i * 2) % AppColors.playful.length];
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: FadeInUp(
@@ -383,7 +402,10 @@ class _SingleAnswerRoundViewState extends ConsumerState<_SingleAnswerRoundView> 
                       decoration: InputDecoration(
                         hintText: l10n.t('guess_hint'),
                         hintStyle: TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.w600, color: muted),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: muted,
+                        ),
                         counterText: '',
                         filled: false,
                         border: InputBorder.none,
@@ -510,16 +532,23 @@ class _SingleAnswerResultView extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: AppGradients.green,
                 borderRadius: BorderRadius.circular(AppTheme.rLg),
-                boxShadow: AppTheme.glow(AppColors.green,
-                    opacity: 0.34, blur: 26, y: 10),
+                boxShadow: AppTheme.glow(
+                  AppColors.green,
+                  opacity: 0.34,
+                  blur: 26,
+                  y: 10,
+                ),
               ),
               child: Column(
                 children: <Widget>[
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[
-                      const Icon(Icons.verified_rounded,
-                          size: 18, color: AppColors.white),
+                      const Icon(
+                        Icons.verified_rounded,
+                        size: 18,
+                        color: AppColors.white,
+                      ),
                       const SizedBox(width: 8),
                       Text(
                         l10n.t('correct_answer'),
@@ -548,8 +577,9 @@ class _SingleAnswerResultView extends StatelessWidget {
           ),
         const SizedBox(height: 14),
         ...List<Widget>.generate(answers.length, (int i) {
-          final Map<String, dynamic> a =
-              Map<String, dynamic>.from(answers[i] as Map<dynamic, dynamic>);
+          final Map<String, dynamic> a = Map<String, dynamic>.from(
+            answers[i] as Map<dynamic, dynamic>,
+          );
           final bool isCorrect = (a['correct'] ?? false) as bool;
           final Color tone = isCorrect ? AppColors.green : AppColors.danger;
 
@@ -592,9 +622,10 @@ class _SingleAnswerResultView extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
-                                color: ink),
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                              color: ink,
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Text(
@@ -602,9 +633,10 @@ class _SingleAnswerResultView extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: muted),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: muted,
+                            ),
                           ),
                         ],
                       ),

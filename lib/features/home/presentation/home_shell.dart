@@ -22,12 +22,21 @@ class HomeShell extends ConsumerWidget {
 
     final List<_NavSpec> items = <_NavSpec>[
       _NavSpec(Icons.home_outlined, Icons.home_rounded, l10n.t('home')),
-      _NavSpec(Icons.sports_esports_outlined, Icons.sports_esports_rounded,
-          l10n.t('games')),
-      _NavSpec(Icons.leaderboard_outlined, Icons.leaderboard_rounded,
-          l10n.t('leaderboard')),
-      _NavSpec(Icons.person_outline_rounded, Icons.person_rounded,
-          l10n.t('profile')),
+      _NavSpec(
+        Icons.sports_esports_outlined,
+        Icons.sports_esports_rounded,
+        l10n.t('games'),
+      ),
+      _NavSpec(
+        Icons.leaderboard_outlined,
+        Icons.leaderboard_rounded,
+        l10n.t('leaderboard'),
+      ),
+      _NavSpec(
+        Icons.person_outline_rounded,
+        Icons.person_rounded,
+        l10n.t('profile'),
+      ),
     ];
 
     return Scaffold(
@@ -130,8 +139,12 @@ class _GlassNavBar extends StatelessWidget {
                                   ],
                                 ),
                                 border: Border.all(color: accent.op(0.32)),
-                                boxShadow: AppTheme.glow(accent,
-                                    opacity: 0.25, blur: 18, y: 6),
+                                boxShadow: AppTheme.glow(
+                                  accent,
+                                  opacity: 0.25,
+                                  blur: 18,
+                                  y: 6,
+                                ),
                               ),
                             ),
                           ),
@@ -184,8 +197,8 @@ class _NavButton extends StatelessWidget {
     final Color color = selected
         ? accent
         : (theme.brightness == Brightness.dark
-            ? AppColors.mutedLight
-            : AppColors.mutedDark);
+              ? AppColors.mutedLight
+              : AppColors.mutedDark);
 
     return Semantics(
       button: true,
@@ -193,31 +206,39 @@ class _NavButton extends StatelessWidget {
       label: spec.label,
       excludeSemantics: true,
       child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          AnimatedScale(
-            scale: selected ? 1.08 : 1.0,
-            duration: AppTheme.medium,
-            curve: Curves.easeOutBack,
-            child: Icon(selected ? spec.activeIcon : spec.icon, size: 22, color: color),
-          ),
-          const SizedBox(height: 3),
-          AnimatedDefaultTextStyle(
-            duration: AppTheme.fast,
-            style: TextStyle(
-              fontFamily: AppTheme.fontBody,
-              fontSize: selected ? 11 : 10.5,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              color: color,
-              height: 1.1,
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            AnimatedScale(
+              scale: selected ? 1.08 : 1.0,
+              duration: AppTheme.medium,
+              curve: Curves.easeOutBack,
+              child: Icon(
+                selected ? spec.activeIcon : spec.icon,
+                size: 22,
+                color: color,
+              ),
             ),
-            child: Text(spec.label, maxLines: 1, overflow: TextOverflow.ellipsis),
-          ),
-        ],
-      ),
+            const SizedBox(height: 3),
+            AnimatedDefaultTextStyle(
+              duration: AppTheme.fast,
+              style: TextStyle(
+                fontFamily: AppTheme.fontBody,
+                fontSize: selected ? 11 : 10.5,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                color: color,
+                height: 1.1,
+              ),
+              child: Text(
+                spec.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

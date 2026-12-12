@@ -11,7 +11,12 @@ import '../../../models/models.dart';
 import '../../../providers/catalog_provider.dart';
 
 const List<String> _categories = <String>[
-  'yemeni', 'arabic', 'global', 'family', 'fast', 'competitive',
+  'yemeni',
+  'arabic',
+  'global',
+  'family',
+  'fast',
+  'competitive',
 ];
 
 class GamesListScreen extends ConsumerWidget {
@@ -42,17 +47,27 @@ class GamesListScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Text(l10n.t('game_catalog_title'),
-                                style: Theme.of(context).textTheme.displaySmall),
+                            Text(
+                              l10n.t('game_catalog_title'),
+                              style: Theme.of(context).textTheme.displaySmall,
+                            ),
                             const SizedBox(height: 2),
                             Text(
-                              filter == null ? l10n.t('game_catalog_hint') : '${games.length} ${l10n.t('games')}',
+                              filter == null
+                                  ? l10n.t('game_catalog_hint')
+                                  : '${games.length} ${l10n.t('games')}',
                               style: Theme.of(context).textTheme.labelSmall,
                             ),
                           ],
                         ),
                       ),
-                      if (games.isNotEmpty) GlassPill(label: '${games.length}', icon: Icons.sports_esports_rounded, color: AppColors.gold, dense: true),
+                      if (games.isNotEmpty)
+                        GlassPill(
+                          label: '${games.length}',
+                          icon: Icons.sports_esports_rounded,
+                          color: AppColors.gold,
+                          dense: true,
+                        ),
                       const SizedBox(width: 10),
                       const BrandMark(size: 36),
                     ],
@@ -72,18 +87,23 @@ class GamesListScreen extends ConsumerWidget {
                       _CategoryChip(
                         label: l10n.t('all_games'),
                         selected: filter == null,
-                        onTap: () => ref
-                            .read(gameCategoryFilterProvider.notifier)
-                            .state = null,
+                        onTap: () =>
+                            ref
+                                    .read(gameCategoryFilterProvider.notifier)
+                                    .state =
+                                null,
                       ),
                       ..._categories.map(
                         (String c) => _CategoryChip(
                           label: l10n.category(c),
                           selected: filter == c,
                           color: AppColors.forSeed(c),
-                          onTap: () => ref
-                              .read(gameCategoryFilterProvider.notifier)
-                              .state = filter == c ? null : c,
+                          onTap: () =>
+                              ref
+                                  .read(gameCategoryFilterProvider.notifier)
+                                  .state = filter == c
+                              ? null
+                              : c,
                         ),
                       ),
                     ],
@@ -103,16 +123,20 @@ class GamesListScreen extends ConsumerWidget {
                       ? EmptyView(message: l10n.t('empty'))
                       : ListView.builder(
                           physics: const BouncingScrollPhysics(
-                              parent: AlwaysScrollableScrollPhysics()),
+                            parent: AlwaysScrollableScrollPhysics(),
+                          ),
                           padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                           itemCount: games.length,
-                          itemBuilder: (BuildContext context, int i) => FadeInUp(
-                            delay: Duration(milliseconds: (i < 6 ? i : 6) * 60),
-                            child: Padding(
-                              padding: const EdgeInsets.only(bottom: 14),
-                              child: _GameCard(game: games[i]),
-                            ),
-                          ),
+                          itemBuilder: (BuildContext context, int i) =>
+                              FadeInUp(
+                                delay: Duration(
+                                  milliseconds: (i < 6 ? i : 6) * 60,
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.only(bottom: 14),
+                                  child: _GameCard(game: games[i]),
+                                ),
+                              ),
                         ),
                 ),
               ),
@@ -161,7 +185,9 @@ class _CategoryChip extends StatelessWidget {
             border: Border.all(
               color: selected
                   ? Colors.white.op(0.25)
-                  : (isDark ? Colors.white.op(0.10) : AppColors.coffee.op(0.12)),
+                  : (isDark
+                        ? Colors.white.op(0.10)
+                        : AppColors.coffee.op(0.12)),
             ),
             boxShadow: selected
                 ? AppTheme.glow(c, opacity: 0.32, blur: 16, y: 6)
@@ -211,7 +237,12 @@ class _GameCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(18),
                   gradient: AppGradients.from(color),
-                  boxShadow: AppTheme.glow(color, opacity: 0.35, blur: 16, y: 6),
+                  boxShadow: AppTheme.glow(
+                    color,
+                    opacity: 0.35,
+                    blur: 16,
+                    y: 6,
+                  ),
                 ),
                 alignment: Alignment.center,
                 child: Text(game.icon, style: const TextStyle(fontSize: 26)),

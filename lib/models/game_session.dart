@@ -33,7 +33,9 @@ class GameSession {
     final dynamic raw = result?['standings'];
     if (raw is! List) return const <Map<String, dynamic>>[];
     return raw
-        .map((dynamic e) => Map<String, dynamic>.from(e as Map<dynamic, dynamic>))
+        .map(
+          (dynamic e) => Map<String, dynamic>.from(e as Map<dynamic, dynamic>),
+        )
         .toList();
   }
 
@@ -44,20 +46,26 @@ class GameSession {
   }
 
   factory GameSession.fromMap(Map<String, dynamic> map) => GameSession(
-        id: map['id'] as String,
-        roomId: (map['room_id'] ?? '') as String,
-        gameKey: (map['game_key'] ?? '') as String,
-        status: (map['status'] ?? 'pending') as String,
-        totalRounds: (map['total_rounds'] ?? 5) as int,
-        currentRound: (map['current_round'] ?? 0) as int,
-        config: Map<String, dynamic>.from(
-            (map['config'] ?? const <String, dynamic>{}) as Map<dynamic, dynamic>),
-        result: map['result'] == null
-            ? null
-            : Map<String, dynamic>.from(map['result'] as Map<dynamic, dynamic>),
-        startedAt:
-            map['started_at'] == null ? null : DateTime.parse(map['started_at'] as String),
-        endedAt: map['ended_at'] == null ? null : DateTime.parse(map['ended_at'] as String),
-        pausedAt: map['paused_at'] == null ? null : DateTime.parse(map['paused_at'] as String),
-      );
+    id: map['id'] as String,
+    roomId: (map['room_id'] ?? '') as String,
+    gameKey: (map['game_key'] ?? '') as String,
+    status: (map['status'] ?? 'pending') as String,
+    totalRounds: (map['total_rounds'] ?? 5) as int,
+    currentRound: (map['current_round'] ?? 0) as int,
+    config: Map<String, dynamic>.from(
+      (map['config'] ?? const <String, dynamic>{}) as Map<dynamic, dynamic>,
+    ),
+    result: map['result'] == null
+        ? null
+        : Map<String, dynamic>.from(map['result'] as Map<dynamic, dynamic>),
+    startedAt: map['started_at'] == null
+        ? null
+        : DateTime.parse(map['started_at'] as String),
+    endedAt: map['ended_at'] == null
+        ? null
+        : DateTime.parse(map['ended_at'] as String),
+    pausedAt: map['paused_at'] == null
+        ? null
+        : DateTime.parse(map['paused_at'] as String),
+  );
 }

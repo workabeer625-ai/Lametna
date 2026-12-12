@@ -14,7 +14,8 @@ const Map<String, String> arStrings = <String, String>{
   'pause_game': 'إيقاف مؤقت',
   'resume_game': 'استئناف المباراة',
   'game_paused': 'المباراة متوقفة مؤقتًا',
-  'game_paused_hint': 'نقاطك وإجاباتك محفوظة. سيعود الوقت المتبقي كما كان عند الاستئناف.',
+  'game_paused_hint':
+      'نقاطك وإجاباتك محفوظة. سيعود الوقت المتبقي كما كان عند الاستئناف.',
   'next_round': 'الجولة التالية',
   'show_final_results': 'عرض النتيجة النهائية',
   'next_round_in': 'الجولة التالية خلال {seconds} ث',
@@ -24,7 +25,8 @@ const Map<String, String> arStrings = <String, String>{
   'score_saved': 'تم حفظ نقاطك',
   'continuing': 'جارٍ الانتقال…',
   'round_of': 'الجولة {current} من {total}',
-  'round_transition_hint': 'يمكن لأي لاعب المتابعة الآن، أو الانتظار للانتقال تلقائيًا.',
+  'round_transition_hint':
+      'يمكن لأي لاعب المتابعة الآن، أو الانتظار للانتقال تلقائيًا.',
   'your_answer': 'إجابتك',
   'waiting_for_resume': 'بانتظار المضيف للاستئناف',
   'secret_unavailable': 'تعذّر تحميل كلمتك السرية',
@@ -34,7 +36,8 @@ const Map<String, String> arStrings = <String, String>{
   'discover_games': 'اكتشف الألعاب',
   'home_hero_kicker': 'اللمّة تبدأ هنا',
   'home_hero_title': 'اجمع أصحابك…\nوالفوز عليكم!',
-  'home_hero_body': 'ألعاب عربية وعالمية، غرف خاصة، وتحديات لا تنتهي. كل ما تحتاجه هو لمّتك.',
+  'home_hero_body':
+      'ألعاب عربية وعالمية، غرف خاصة، وتحديات لا تنتهي. كل ما تحتاجه هو لمّتك.',
   'game_catalog_title': 'اختر لعبتك',
   'game_catalog_hint': '٢٥ لعبة، وكل واحدة لها حكاية.',
   'games_available': '٢٥ لعبة جاهزة',
@@ -45,14 +48,16 @@ const Map<String, String> arStrings = <String, String>{
   'rejoin_room': 'العودة إلى الغرفة',
   'pause_unavailable': 'المباراة ليست جارية الآن',
   'room_not_found_hint': 'قد تكون الغرفة أغلقت أو انتهت المباراة.',
-  'start_round_hint': 'أرسل إجابتك قبل انتهاء الوقت. أسرع إجابة صحيحة تحصل على نقاط إضافية.',
+  'start_round_hint':
+      'أرسل إجابتك قبل انتهاء الوقت. أسرع إجابة صحيحة تحصل على نقاط إضافية.',
   'room_playing': 'المباراة جارية',
   'room_paused': 'متوقفة مؤقتًا',
   'room_waiting': 'بانتظار اللاعبين',
   'room_starting': 'تبدأ الآن',
   'room_finished': 'انتهت المباراة',
   'room_cancelled': 'أُلغيت المباراة',
-  'offline_saved': 'حالة الجولة محفوظة على الخادم؛ ستعود تلقائيًا عند عودة الاتصال.',
+  'offline_saved':
+      'حالة الجولة محفوظة على الخادم؛ ستعود تلقائيًا عند عودة الاتصال.',
 
   'app_name': 'لمّتنا',
   'slogan': 'لمّتنا تجمعنا… واللعبة تبدأ هنا',
@@ -60,7 +65,10 @@ const Map<String, String> arStrings = <String, String>{
   // عام
   'ok': 'حسنًا', 'cancel': 'إلغاء', 'save': 'حفظ', 'close': 'إغلاق',
   'retry': 'إعادة المحاولة', 'next': 'التالي', 'back': 'رجوع', 'done': 'تم',
-  'confirm': 'تأكيد', 'delete': 'حذف', 'search': 'بحث', 'loading': 'جارٍ التحميل…',
+  'confirm': 'تأكيد',
+  'delete': 'حذف',
+  'search': 'بحث',
+  'loading': 'جارٍ التحميل…',
   'copy': 'نسخ', 'copied': 'تم النسخ', 'share': 'مشاركة', 'refresh': 'تحديث',
   'yes': 'نعم', 'no': 'لا', 'optional': 'اختياري', 'skip': 'تخطٍ',
   'points': 'نقطة', 'level': 'المستوى', 'you': 'أنت',
@@ -71,7 +79,8 @@ const Map<String, String> arStrings = <String, String>{
   'arabic': 'العربية',
   'english': 'English',
   'welcome_title': 'أهلًا بك في لمّتنا',
-  'welcome_body': 'ألعاب جماعية نصية مع أصدقائك وعائلتك، من اليمن وكل العالم.\n'
+  'welcome_body':
+      'ألعاب جماعية نصية مع أصدقائك وعائلتك، من اليمن وكل العالم.\n'
       'بدون كاميرا، بدون ميكروفون، بدون مكالمات.',
   'get_started': 'ابدأ الآن',
 
@@ -80,7 +89,8 @@ const Map<String, String> arStrings = <String, String>{
   'sign_up': 'إنشاء حساب',
   'sign_out': 'تسجيل الخروج',
   'guest_mode': 'الدخول كضيف',
-  'guest_note': 'تلعب فورًا بلا بريد: تنضم لأي غرفة بكود وتلعب مع أصدقائك. '
+  'guest_note':
+      'تلعب فورًا بلا بريد: تنضم لأي غرفة بكود وتلعب مع أصدقائك. '
       'إنشاء غرفة خاصة بك وحفظ نقاطك يحتاج إكمال الحساب لاحقًا.',
   'email': 'البريد الإلكتروني',
   'password': 'كلمة المرور',
@@ -149,7 +159,8 @@ const Map<String, String> arStrings = <String, String>{
   'max_players': 'الحد الأقصى للاعبين',
   'join': 'انضمام',
   'join_as_spectator': 'الدخول كمتفرج',
-  'game_in_progress_hint': 'المباراة جارية الآن. يمكنك الدخول كمتفرج ومتابعة اللعب.',
+  'game_in_progress_hint':
+      'المباراة جارية الآن. يمكنك الدخول كمتفرج ومتابعة اللعب.',
   'leave_room': 'مغادرة الغرفة',
   'leave_confirm': 'هل تريد مغادرة الغرفة؟',
   'waiting_room': 'غرفة الانتظار',
@@ -358,12 +369,14 @@ const Map<String, String> arStrings = <String, String>{
 
   // ── الموافقة القانونية قبل إنشاء الحساب ──
   'legal_read_first': 'قبل أن تبدأ، اطّلع على:',
-  'legal_consent': 'بالمتابعة فإنك توافق على شروط الاستخدام وسياسة الخصوصية وقوانين المجتمع.',
+  'legal_consent':
+      'بالمتابعة فإنك توافق على شروط الاستخدام وسياسة الخصوصية وقوانين المجتمع.',
 
   // ── دعوة الأصدقاء ──
   'invite_friends': 'دعوة أصدقاء',
   'invite_title': 'ادعُ أصدقاءك للعب',
-  'invite_how': 'أرسل الرابط لأصدقائك — بنقرة واحدة يفتح التطبيق ويدخل الغرفة مباشرة.',
+  'invite_how':
+      'أرسل الرابط لأصدقائك — بنقرة واحدة يفتح التطبيق ويدخل الغرفة مباشرة.',
   'share_invite': 'مشاركة الرابط',
   'copy_link': 'نسخ الرابط',
   'invite_link_line': 'اضغط هنا للدخول مباشرة:\n{url}',
@@ -387,10 +400,12 @@ const Map<String, String> arStrings = <String, String>{
   // ── الضيف وترقية الحساب ──
   'guest_badge': 'ضيف',
   'guest_limited_title': 'إنشاء الغرف يحتاج حسابًا كاملًا',
-  'guest_limited_body': 'كضيف تقدر تنضم لأي غرفة بكود وتلعب مع أصدقائك فورًا. '
+  'guest_limited_body':
+      'كضيف تقدر تنضم لأي غرفة بكود وتلعب مع أصدقائك فورًا. '
       'لإنشاء غرفة خاصة بك أضف بريدك وكلمة مرور — تحتفظ بنقاطك واسمك ولا تبدأ من جديد.',
   'upgrade_title': 'أكمل حسابك',
-  'upgrade_body': 'أضف بريدك وكلمة مرور إلى حسابك الحالي. نقاطك وسجلّك محفوظان كما هما.',
+  'upgrade_body':
+      'أضف بريدك وكلمة مرور إلى حسابك الحالي. نقاطك وسجلّك محفوظان كما هما.',
   'upgrade_cta': 'أكمل إنشاء الحساب',
   'upgrade_done': 'تم إنشاء حسابك بنجاح 🎉',
   'later': 'لاحقًا',

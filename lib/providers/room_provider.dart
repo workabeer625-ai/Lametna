@@ -51,7 +51,9 @@ class RoomState {
 
   bool get allReady =>
       activePlayers.isNotEmpty &&
-      activePlayers.every((RoomPlayer p) => p.isReady || p.userId == room?.hostId);
+      activePlayers.every(
+        (RoomPlayer p) => p.isReady || p.userId == room?.hostId,
+      );
 
   bool get canStart =>
       room != null && activePlayers.length >= room!.minPlayers && allReady;
@@ -81,22 +83,22 @@ class RoomState {
     bool clearSession = false,
     bool clearInvestigation = false,
     bool clearRole = false,
-  }) =>
-      RoomState(
-        room: room ?? this.room,
-        players: players ?? this.players,
-        messages: messages ?? this.messages,
-        session: clearSession ? null : (session ?? this.session),
-        round: clearRound ? null : (round ?? this.round),
-        myRole: clearRole ? null : (myRole ?? this.myRole),
-        roundAnswers: roundAnswers ?? this.roundAnswers,
-        realtime: realtime ?? this.realtime,
-        hasSubmitted: hasSubmitted ?? this.hasSubmitted,
-        hasVoted: hasVoted ?? this.hasVoted,
-        lastInvestigation:
-            clearInvestigation ? null : (lastInvestigation ?? this.lastInvestigation),
-        actionSent: actionSent ?? this.actionSent,
-      );
+  }) => RoomState(
+    room: room ?? this.room,
+    players: players ?? this.players,
+    messages: messages ?? this.messages,
+    session: clearSession ? null : (session ?? this.session),
+    round: clearRound ? null : (round ?? this.round),
+    myRole: clearRole ? null : (myRole ?? this.myRole),
+    roundAnswers: roundAnswers ?? this.roundAnswers,
+    realtime: realtime ?? this.realtime,
+    hasSubmitted: hasSubmitted ?? this.hasSubmitted,
+    hasVoted: hasVoted ?? this.hasVoted,
+    lastInvestigation: clearInvestigation
+        ? null
+        : (lastInvestigation ?? this.lastInvestigation),
+    actionSent: actionSent ?? this.actionSent,
+  );
 }
 
 /// وحدة التحكم بالغرفة: تحميل أولي + Realtime + نبض + حسم الجولات.
@@ -140,8 +142,10 @@ class RoomController extends AutoDisposeFamilyAsyncNotifier<RoomState, String> {
   Future<RoomState> _loadAll() async {
     final Room? room = await _service.fetchRoom(_roomId);
     final List<RoomPlayer> players = await _service.fetchRoomPlayers(_roomId);
-    final List<ChatMessage> messages =
-        await _service.fetchMessages(_roomId, limit: AppConstants.chatHistoryLimit);
+    final List<ChatMessage> messages = await _service.fetchMessages(
+      _roomId,
+      limit: AppConstants.chatHistoryLimit,
+    );
     final GameSession? session = await _service.fetchActiveSession(_roomId);
 
     GameRound? round;
@@ -157,8 +161,11 @@ class RoomController extends AutoDisposeFamilyAsyncNotifier<RoomState, String> {
           answers = await _service.fetchRoundAnswers(round.id);
         }
       }
-      if (session.gameKey == GameKeys.mafia || session.gameKey == GameKeys.wink) {
-        try { myRole = await _service.fetchMyMafiaRole(_roomId); } catch (_) { }
+      if (session.gameKey == GameKeys.mafia ||
+          session.gameKey == GameKeys.wink) {
+        try {
+          myRole = await _service.fetchMyMafiaRole(_roomId);
+        } catch (_) {}
       }
     }
 
@@ -197,14 +204,18 @@ class RoomController extends AutoDisposeFamilyAsyncNotifier<RoomState, String> {
       roomId: _roomId,
       onStatus: (RealtimeStatus s) {
         _update((RoomState st) => st.copyWith(realtime: s));
-        if (s == RealtimeStatus.subscribed) unawaited(_refreshSession(force: true));
+        if (s == RealtimeStatus.subscribed)
+          unawaited(_refreshSession(force: true));
       },
       onRoomChanged: (Map<String, dynamic> raw) {
         try {
           final Room room = Room.fromMap(raw);
           final RoomStatus? previous = state.valueOrNull?.room?.status;
           _update((RoomState st) => st.copyWith(room: room));
-          if (previous != room.status && (room.status == RoomStatus.playing || room.status == RoomStatus.paused || room.status == RoomStatus.finished)) {
+          if (previous != room.status &&
+              (room.status == RoomStatus.playing ||
+                  room.status == RoomStatus.paused ||
+                  room.status == RoomStatus.finished)) {
             unawaited(_refreshSession(force: true));
           }
         } catch (_) {
@@ -214,7 +225,8 @@ class RoomController extends AutoDisposeFamilyAsyncNotifier<RoomState, String> {
       onPlayersChanged: () => unawaited(_refreshPlayers()),
       onMessage: (_) => unawaited(_refreshMessages()),
       onSessionChanged: (_) => unawaited(_refreshSession(force: true)),
-      onRoundChanged: (Map<String, dynamic> raw) => unawaited(_onRoundChanged(raw)),
+      onRoundChanged: (Map<String, dynamic> raw) =>
+          unawaited(_onRoundChanged(raw)),
     );
     await _channel!.subscribe();
   }
@@ -230,8 +242,10 @@ class RoomController extends AutoDisposeFamilyAsyncNotifier<RoomState, String> {
   }
 
   Future<void> _refreshMessages() async {
-    final List<ChatMessage> messages =
-        await _service.fetchMessages(_roomId, limit: AppConstants.chatHistoryLimit);
+    final List<ChatMessage> messages = await _service.fetchMessages(
+      _roomId,
+      limit: AppConstants.chatHistoryLimit,
+    );
     _update((RoomState st) => st.copyWith(messages: messages));
   }
 
@@ -239,7 +253,11 @@ class RoomController extends AutoDisposeFamilyAsyncNotifier<RoomState, String> {
     if (_sessionRefresh != null && !force) return _sessionRefresh!;
     final Future<void> refresh = _fetchSession(force: force);
     _sessionRefresh = refresh;
-    try { await refresh; } finally { if (identical(_sessionRefresh, refresh)) _sessionRefresh = null; }
+    try {
+      await refresh;
+    } finally {
+      if (identical(_sessionRefresh, refresh)) _sessionRefresh = null;
+    }
   }
 
   Future<void> _fetchSession({bool force = false}) async {
@@ -247,35 +265,68 @@ class RoomController extends AutoDisposeFamilyAsyncNotifier<RoomState, String> {
     final GameSession? session = await _service.fetchActiveSession(_roomId);
     if (_disposed || generation != _sessionGeneration) return;
     if (session == null) {
-      _update((RoomState st) => st.copyWith(clearRound: true, clearSession: true, clearRole: true, roundAnswers: <Map<String, dynamic>>[]));
+      _update(
+        (RoomState st) => st.copyWith(
+          clearRound: true,
+          clearSession: true,
+          clearRole: true,
+          roundAnswers: <Map<String, dynamic>>[],
+        ),
+      );
       return;
     }
 
     final RoomState? current = state.valueOrNull;
     // A session event can be identical while the round stage/deadline changed.
     // Always fetch the latest round; the generation guard discards stale reads.
-    final bool roleGame = session.gameKey == GameKeys.mafia || session.gameKey == GameKeys.wink;
+    final bool roleGame =
+        session.gameKey == GameKeys.mafia || session.gameKey == GameKeys.wink;
     final bool sameSession = current?.session?.id == session.id;
     MyMafiaRole? role = roleGame && sameSession ? current?.myRole : null;
     if (roleGame && session.isRunning) {
-      try { role = await _service.fetchMyMafiaRole(_roomId) ?? role; } catch (_) { }
+      try {
+        role = await _service.fetchMyMafiaRole(_roomId) ?? role;
+      } catch (_) {}
     }
     GameRound? round;
     if (session.isRunning) round = await _service.fetchCurrentRound(session.id);
     if (_disposed || generation != _sessionGeneration) return;
     if (round != null) {
-      if (!force && current?.round?.id == round.id && current?.round?.stage == round.stage &&
-          current?.round?.isResolved == round.isResolved && current?.round?.endsAt == round.endsAt &&
+      if (!force &&
+          current?.round?.id == round.id &&
+          current?.round?.stage == round.stage &&
+          current?.round?.isResolved == round.isResolved &&
+          current?.round?.endsAt == round.endsAt &&
           current?.round?.nextRoundAt == round.nextRoundAt) {
-        _update((RoomState st) => st.copyWith(session: session, round: round, myRole: role, clearRole: !roleGame || (!sameSession && role == null)));
+        _update(
+          (RoomState st) => st.copyWith(
+            session: session,
+            round: round,
+            myRole: role,
+            clearRole: !roleGame || (!sameSession && role == null),
+          ),
+        );
       } else {
         await _applyRound(round, session: session, role: role);
       }
     } else {
-      _update((RoomState st) => st.copyWith(session: session, clearRound: true, myRole: role,
-          roundAnswers: <Map<String, dynamic>>[], hasSubmitted: false, hasVoted: false, actionSent: false, clearInvestigation: true, clearRole: !roleGame || (!sameSession && role == null)));
+      _update(
+        (RoomState st) => st.copyWith(
+          session: session,
+          clearRound: true,
+          myRole: role,
+          roundAnswers: <Map<String, dynamic>>[],
+          hasSubmitted: false,
+          hasVoted: false,
+          actionSent: false,
+          clearInvestigation: true,
+          clearRole: !roleGame || (!sameSession && role == null),
+        ),
+      );
     }
-    try { await _refreshPlayers(); } catch (_) { }
+    try {
+      await _refreshPlayers();
+    } catch (_) {}
   }
 
   Future<void> _onRoundChanged(Map<String, dynamic> raw) async {
@@ -298,38 +349,72 @@ class RoomController extends AutoDisposeFamilyAsyncNotifier<RoomState, String> {
     await _applyRound(round);
   }
 
-  Future<void> _applyRound(GameRound round, {GameSession? session, MyMafiaRole? role}) async {
+  Future<void> _applyRound(
+    GameRound round, {
+    GameSession? session,
+    MyMafiaRole? role,
+  }) async {
     final RoomState? current = state.valueOrNull;
     if (_disposed || current == null) return;
-    if (current.round?.id == round.id && current.round?.stage == round.stage &&
-        current.round?.isResolved == round.isResolved && current.round?.endsAt == round.endsAt &&
-        current.round?.nextRoundAt == round.nextRoundAt && session == null) return;
+    if (current.round?.id == round.id &&
+        current.round?.stage == round.stage &&
+        current.round?.isResolved == round.isResolved &&
+        current.round?.endsAt == round.endsAt &&
+        current.round?.nextRoundAt == round.nextRoundAt &&
+        session == null)
+      return;
     final int generation = ++_syncGeneration;
-    final bool same = current.round?.id == round.id && current.round?.stage == round.stage;
-    if (current.round?.id == round.id && !round.isResolved &&
-        ((current.round?.stage == 'vote' && <String>['describe', 'write', 'answer'].contains(round.stage)) ||
-         (current.round?.stage == 'guess' && round.stage == 'write') ||
-         (current.round?.stage == 'rate' && round.stage == 'spotlight'))) return;
+    final bool same =
+        current.round?.id == round.id && current.round?.stage == round.stage;
+    if (current.round?.id == round.id &&
+        !round.isResolved &&
+        ((current.round?.stage == 'vote' &&
+                <String>[
+                  'describe',
+                  'write',
+                  'answer',
+                ].contains(round.stage)) ||
+            (current.round?.stage == 'guess' && round.stage == 'write') ||
+            (current.round?.stage == 'rate' && round.stage == 'spotlight')))
+      return;
     Map<String, dynamic> status = const <String, dynamic>{};
     List<Map<String, dynamic>> answers = const <Map<String, dynamic>>[];
-    try { status = await _service.fetchMyRoundStatus(round.id); } catch (_) { }
+    try {
+      status = await _service.fetchMyRoundStatus(round.id);
+    } catch (_) {}
     if (round.isResolved) {
-      try { answers = await _service.fetchRoundAnswers(round.id); } catch (_) { }
+      try {
+        answers = await _service.fetchRoundAnswers(round.id);
+      } catch (_) {}
       unawaited(_refreshPlayers());
     }
     if (_disposed || generation != _syncGeneration) return;
     _update((RoomState st) {
       if (st.round != null && round.index < st.round!.index) return st;
-      if (st.round?.id == round.id && st.round?.isResolved == true && !round.isResolved) return st;
+      if (st.round?.id == round.id &&
+          st.round?.isResolved == true &&
+          !round.isResolved)
+        return st;
       return st.copyWith(
         session: session,
         round: round,
         myRole: role,
-        clearRole: role == null && session != null && ((session.gameKey != GameKeys.mafia && session.gameKey != GameKeys.wink) || current.session?.id != session.id),
+        clearRole:
+            role == null &&
+            session != null &&
+            ((session.gameKey != GameKeys.mafia &&
+                    session.gameKey != GameKeys.wink) ||
+                current.session?.id != session.id),
         roundAnswers: answers,
-        hasSubmitted: status.containsKey('submitted') ? status['submitted'] == true : same && st.hasSubmitted,
-        hasVoted: status.containsKey('voted') ? status['voted'] == true : same && st.hasVoted,
-        actionSent: status.containsKey('action_sent') ? status['action_sent'] == true : same && st.actionSent,
+        hasSubmitted: status.containsKey('submitted')
+            ? status['submitted'] == true
+            : same && st.hasSubmitted,
+        hasVoted: status.containsKey('voted')
+            ? status['voted'] == true
+            : same && st.hasVoted,
+        actionSent: status.containsKey('action_sent')
+            ? status['action_sent'] == true
+            : same && st.actionSent,
         lastInvestigation: status['investigation'] as bool?,
         clearInvestigation: !same && status['investigation'] == null,
       );
@@ -363,20 +448,42 @@ class RoomController extends AutoDisposeFamilyAsyncNotifier<RoomState, String> {
     _resolveWatchdog = Timer.periodic(const Duration(seconds: 2), (_) async {
       final RoomState? st = state.valueOrNull;
       final GameRound? round = st?.round;
-      if (st?.session?.isRunning != true || st?.session?.isPaused == true || round == null) return;
+      if (st?.session?.isRunning != true ||
+          st?.session?.isPaused == true ||
+          round == null)
+        return;
       if (round.isResolved) {
-        if (round.nextRoundAt == null || !_clock.hasEnded(round.nextRoundAt)) return;
+        if (round.nextRoundAt == null || !_clock.hasEnded(round.nextRoundAt))
+          return;
         if (_advancingRoundId == round.id) return;
         _advancingRoundId = round.id;
-        try { await advanceRound(); } catch (_) { }
-        finally { if (!_disposed) Future<void>.delayed(const Duration(seconds: 3), () { if (!_disposed) _advancingRoundId = null; }); }
+        try {
+          await advanceRound();
+        } catch (_) {
+        } finally {
+          if (!_disposed)
+            Future<void>.delayed(const Duration(seconds: 3), () {
+              if (!_disposed) _advancingRoundId = null;
+            });
+        }
         return;
       }
-      if (!_clock.hasEnded(round.endsAt) || _resolvingRoundId == round.id) return;
+      if (!_clock.hasEnded(round.endsAt) || _resolvingRoundId == round.id)
+        return;
       _resolvingRoundId = round.id;
-      try { await _service.resolveRound(round.id); await _refreshSession(force: true); }
-      catch (_) { try { await _refreshSession(force: true); } catch (_) { } }
-      finally { if (!_disposed) Future<void>.delayed(const Duration(seconds: 3), () { if (!_disposed) _resolvingRoundId = null; }); }
+      try {
+        await _service.resolveRound(round.id);
+        await _refreshSession(force: true);
+      } catch (_) {
+        try {
+          await _refreshSession(force: true);
+        } catch (_) {}
+      } finally {
+        if (!_disposed)
+          Future<void>.delayed(const Duration(seconds: 3), () {
+            if (!_disposed) _resolvingRoundId = null;
+          });
+      }
     });
   }
 
@@ -394,9 +501,19 @@ class RoomController extends AutoDisposeFamilyAsyncNotifier<RoomState, String> {
     await _refreshPlayers();
   }
 
-  Future<void> startGame({int? rounds, Map<String, dynamic> config = const <String, dynamic>{}}) async {
-    final GameSession session = await _service.startGame(_roomId, rounds: rounds, config: config);
-    _update((RoomState st) => st.copyWith(session: session, clearRound: true, clearRole: true));
+  Future<void> startGame({
+    int? rounds,
+    Map<String, dynamic> config = const <String, dynamic>{},
+  }) async {
+    final GameSession session = await _service.startGame(
+      _roomId,
+      rounds: rounds,
+      config: config,
+    );
+    _update(
+      (RoomState st) =>
+          st.copyWith(session: session, clearRound: true, clearRole: true),
+    );
     await hardRefresh();
   }
 
@@ -409,7 +526,10 @@ class RoomController extends AutoDisposeFamilyAsyncNotifier<RoomState, String> {
     final GameRound? round = state.valueOrNull?.round;
     if (round == null || round.isResolved) return;
     await _service.submitAnswer(round.id, payload);
-    _update((RoomState st) => st.round?.id == round.id ? st.copyWith(hasSubmitted: true) : st);
+    _update(
+      (RoomState st) =>
+          st.round?.id == round.id ? st.copyWith(hasSubmitted: true) : st,
+    );
     await _tryEarlyResolve();
   }
 
@@ -421,20 +541,36 @@ class RoomController extends AutoDisposeFamilyAsyncNotifier<RoomState, String> {
   }) async {
     final GameRound? round = state.valueOrNull?.round;
     if (round == null || round.isResolved) return;
-    await _service.castVote(round.id,
-        kind: kind, targetUser: targetUser, targetKey: targetKey, value: value);
-    _update((RoomState st) => st.round?.id == round.id ? st.copyWith(hasVoted: true) : st);
+    await _service.castVote(
+      round.id,
+      kind: kind,
+      targetUser: targetUser,
+      targetKey: targetKey,
+      value: value,
+    );
+    _update(
+      (RoomState st) =>
+          st.round?.id == round.id ? st.copyWith(hasVoted: true) : st,
+    );
     await _tryEarlyResolve();
   }
 
   Future<void> submitMafiaAction(String action, String targetId) async {
     final GameRound? round = state.valueOrNull?.round;
     if (round == null || round.isResolved) return;
-    final Map<String, dynamic> result =
-        await _service.submitMafiaAction(round.id, action, targetId);
-    _update((RoomState st) => st.round?.id == round.id ? st.copyWith(
-          actionSent: true, lastInvestigation: result['is_mafia'] as bool?,
-        ) : st);
+    final Map<String, dynamic> result = await _service.submitMafiaAction(
+      round.id,
+      action,
+      targetId,
+    );
+    _update(
+      (RoomState st) => st.round?.id == round.id
+          ? st.copyWith(
+              actionSent: true,
+              lastInvestigation: result['is_mafia'] as bool?,
+            )
+          : st,
+    );
     await _tryEarlyResolve();
   }
 
@@ -444,7 +580,9 @@ class RoomController extends AutoDisposeFamilyAsyncNotifier<RoomState, String> {
     if (round == null || round.isResolved) return;
     try {
       final Map<String, dynamic> result = await _service.resolveRound(round.id);
-      if (result['resolved'] == true || result['advanced'] == true || result['stage'] == 'scored') {
+      if (result['resolved'] == true ||
+          result['advanced'] == true ||
+          result['stage'] == 'scored') {
         await _refreshSession(force: true);
       }
     } catch (_) {
@@ -509,9 +647,12 @@ class RoomController extends AutoDisposeFamilyAsyncNotifier<RoomState, String> {
     required String userId,
     required String reason,
     String? details,
-  }) =>
-      _service.reportUser(
-          reportedId: userId, reason: reason, roomId: _roomId, details: details);
+  }) => _service.reportUser(
+    reportedId: userId,
+    reason: reason,
+    roomId: _roomId,
+    details: details,
+  );
 
   Future<void> leave() async {
     await _service.leaveRoom(_roomId);
@@ -519,7 +660,5 @@ class RoomController extends AutoDisposeFamilyAsyncNotifier<RoomState, String> {
 }
 
 final AutoDisposeAsyncNotifierProviderFamily<RoomController, RoomState, String>
-    roomControllerProvider =
-    AsyncNotifierProvider.autoDispose.family<RoomController, RoomState, String>(
-  RoomController.new,
-);
+roomControllerProvider = AsyncNotifierProvider.autoDispose
+    .family<RoomController, RoomState, String>(RoomController.new);

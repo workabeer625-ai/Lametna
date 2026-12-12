@@ -21,7 +21,8 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = context.l10n;
     final Profile? profile = ref.watch(profileProvider).valueOrNull;
-    final List<GameDef> games = ref.watch(gamesProvider).valueOrNull ?? <GameDef>[];
+    final List<GameDef> games =
+        ref.watch(gamesProvider).valueOrNull ?? <GameDef>[];
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -36,7 +37,8 @@ class HomeScreen extends ConsumerWidget {
             },
             child: CustomScrollView(
               physics: const BouncingScrollPhysics(
-                  parent: AlwaysScrollableScrollPhysics()),
+                parent: AlwaysScrollableScrollPhysics(),
+              ),
               slivers: <Widget>[
                 // ── الترويسة ───────────────────────────────────
                 SliverToBoxAdapter(
@@ -62,10 +64,18 @@ class HomeScreen extends ConsumerWidget {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
-                    child: FadeInUp(delay: const Duration(milliseconds: 45), child: const PartyHero()),
+                    child: FadeInUp(
+                      delay: const Duration(milliseconds: 45),
+                      child: const PartyHero(),
+                    ),
                   ),
                 ),
-                const SliverToBoxAdapter(child: Padding(padding: EdgeInsets.symmetric(horizontal: 20), child: ResumeCard())),
+                const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20),
+                    child: ResumeCard(),
+                  ),
+                ),
 
                 // ── بطاقة الترحيب ──────────────────────────────
                 SliverToBoxAdapter(
@@ -143,7 +153,13 @@ class HomeScreen extends ConsumerWidget {
                       padding: const EdgeInsets.all(28),
                       child: ref.watch(gamesProvider).isLoading
                           ? const Center(child: CircularProgressIndicator())
-                          : Center(child: TextButton.icon(onPressed: () => ref.invalidate(gamesProvider), icon: const Icon(Icons.refresh_rounded), label: Text(l10n.t('retry')))),
+                          : Center(
+                              child: TextButton.icon(
+                                onPressed: () => ref.invalidate(gamesProvider),
+                                icon: const Icon(Icons.refresh_rounded),
+                                label: Text(l10n.t('retry')),
+                              ),
+                            ),
                     ),
                   )
                 else
@@ -156,7 +172,8 @@ class HomeScreen extends ConsumerWidget {
                           scrollDirection: Axis.horizontal,
                           padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
                           itemCount: games.length > 8 ? 8 : games.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 12),
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(width: 12),
                           itemBuilder: (BuildContext context, int i) =>
                               _GameCardMini(game: games[i]),
                         ),
@@ -218,7 +235,12 @@ class _GreetingCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: AppGradients.gold,
-                  boxShadow: AppTheme.glow(AppColors.gold, opacity: 0.32, blur: 20, y: 8),
+                  boxShadow: AppTheme.glow(
+                    AppColors.gold,
+                    opacity: 0.32,
+                    blur: 20,
+                    y: 8,
+                  ),
                 ),
                 child: AppAvatar(avatarKey: profile?.avatarKey, size: 56),
               ),
@@ -263,15 +285,14 @@ class _GreetingCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
             child: Stack(
               children: <Widget>[
-                Container(
-                  height: 7,
-                  color: theme.colorScheme.primary.op(0.10),
-                ),
+                Container(height: 7, color: theme.colorScheme.primary.op(0.10)),
                 FractionallySizedBox(
                   widthFactor: progress == 0 ? 0.04 : progress,
                   child: Container(
                     height: 7,
-                    decoration: const BoxDecoration(gradient: AppGradients.gold),
+                    decoration: const BoxDecoration(
+                      gradient: AppGradients.gold,
+                    ),
                   ),
                 ),
               ],
@@ -318,7 +339,12 @@ class _ActionTile extends StatelessWidget {
             ],
           ),
           border: Border.all(color: color.op(0.30)),
-          boxShadow: AppTheme.glow(color, opacity: isDark ? 0.20 : 0.14, blur: 20, y: 8),
+          boxShadow: AppTheme.glow(
+            color,
+            opacity: isDark ? 0.20 : 0.14,
+            blur: 20,
+            y: 8,
+          ),
         ),
         child: wide
             ? Row(
@@ -345,7 +371,12 @@ class _ActionTile extends StatelessWidget {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
                       gradient: AppGradients.from(color),
-                      boxShadow: AppTheme.glow(color, opacity: 0.35, blur: 14, y: 5),
+                      boxShadow: AppTheme.glow(
+                        color,
+                        opacity: 0.35,
+                        blur: 14,
+                        y: 5,
+                      ),
                     ),
                     alignment: Alignment.center,
                     child: Icon(icon, color: Colors.white, size: 24),

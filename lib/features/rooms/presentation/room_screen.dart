@@ -35,16 +35,21 @@ class RoomScreen extends ConsumerStatefulWidget {
 class _RoomScreenState extends ConsumerState<RoomScreen> {
   Future<void> _confirmLeave() async {
     final AppLocalizations l10n = context.l10n;
-    final bool leave = await showDialog<bool>(
+    final bool leave =
+        await showDialog<bool>(
           context: context,
           builder: (BuildContext ctx) => AlertDialog(
             title: Text(l10n.t('leave_room')),
             content: Text(l10n.t('leave_confirm')),
             actions: <Widget>[
               TextButton(
-                  onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.t('cancel'))),
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(l10n.t('cancel')),
+              ),
               FilledButton(
-                  onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.t('confirm'))),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(l10n.t('confirm')),
+              ),
             ],
           ),
         ) ??
@@ -61,9 +66,12 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    final AsyncValue<RoomState> async = ref.watch(roomControllerProvider(widget.roomId));
-    final RoomController controller =
-        ref.read(roomControllerProvider(widget.roomId).notifier);
+    final AsyncValue<RoomState> async = ref.watch(
+      roomControllerProvider(widget.roomId),
+    );
+    final RoomController controller = ref.read(
+      roomControllerProvider(widget.roomId).notifier,
+    );
 
     return PopScope(
       canPop: false,
@@ -81,7 +89,9 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
               error: (Object e, _) => Column(
                 children: <Widget>[
                   ScreenHeader(title: l10n.t('room'), onBack: _confirmLeave),
-                  Expanded(child: ErrorView(error: e, onRetry: controller.hardRefresh)),
+                  Expanded(
+                    child: ErrorView(error: e, onRetry: controller.hardRefresh),
+                  ),
                 ],
               ),
               data: (RoomState state) {
@@ -89,7 +99,10 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
                 if (room == null) {
                   return Column(
                     children: <Widget>[
-                      ScreenHeader(title: l10n.t('room'), onBack: _confirmLeave),
+                      ScreenHeader(
+                        title: l10n.t('room'),
+                        onBack: _confirmLeave,
+                      ),
                       Expanded(child: EmptyView(message: l10n.t('not_found'))),
                     ],
                   );
@@ -110,13 +123,23 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
                           onTap: () => showInviteSheet(context, room.code),
                           tooltip: l10n.t('invite_friends'),
                         ),
-                        if (isHost && (room.status == RoomStatus.playing || room.status == RoomStatus.paused)) ...<Widget>[
+                        if (isHost &&
+                            (room.status == RoomStatus.playing ||
+                                room.status == RoomStatus.paused)) ...<Widget>[
                           const SizedBox(width: 8),
                           GlassIconButton(
-                            icon: room.status == RoomStatus.paused ? Icons.play_circle_outline_rounded : Icons.pause_circle_outline_rounded,
+                            icon: room.status == RoomStatus.paused
+                                ? Icons.play_circle_outline_rounded
+                                : Icons.pause_circle_outline_rounded,
                             color: AppColors.gold,
-                            onTap: () => _run(room.status == RoomStatus.paused ? controller.resumeGame : controller.pauseGame),
-                            tooltip: room.status == RoomStatus.paused ? l10n.t('resume_game') : l10n.t('pause_game'),
+                            onTap: () => _run(
+                              room.status == RoomStatus.paused
+                                  ? controller.resumeGame
+                                  : controller.pauseGame,
+                            ),
+                            tooltip: room.status == RoomStatus.paused
+                                ? l10n.t('resume_game')
+                                : l10n.t('pause_game'),
                           ),
                           const SizedBox(width: 8),
                           GlassIconButton(
@@ -151,7 +174,10 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
       await action();
     } catch (e) {
       if (mounted) {
-        context.showSnack(ErrorMapper.map(e).localized(context.l10n.languageCode), error: true);
+        context.showSnack(
+          ErrorMapper.map(e).localized(context.l10n.languageCode),
+          error: true,
+        );
       }
     }
   }
@@ -178,22 +204,39 @@ class _RoomBody extends ConsumerWidget {
       case RoomStatus.waiting:
       case RoomStatus.starting:
         return WaitingRoomView(
-            roomId: roomId, state: state, controller: controller, isHost: isHost);
+          roomId: roomId,
+          state: state,
+          controller: controller,
+          isHost: isHost,
+        );
       case RoomStatus.playing:
       case RoomStatus.paused:
         return _PlayingView(
-            roomId: roomId, state: state, controller: controller, isHost: isHost);
+          roomId: roomId,
+          state: state,
+          controller: controller,
+          isHost: isHost,
+        );
       case RoomStatus.finished:
       case RoomStatus.cancelled:
         return MatchEndView(
-            roomId: roomId, state: state, controller: controller, isHost: isHost);
+          roomId: roomId,
+          state: state,
+          controller: controller,
+          isHost: isHost,
+        );
     }
   }
 }
 
 /// شريط تبويب زجاجي بمؤشّر متدرّج — يحلّ محلّ [TabBar] الافتراضي.
 class GlassTabBar extends StatelessWidget {
-  const GlassTabBar({super.key, required this.tabs, this.accent, this.controller});
+  const GlassTabBar({
+    super.key,
+    required this.tabs,
+    this.accent,
+    this.controller,
+  });
 
   final List<String> tabs;
   final Color? accent;
@@ -212,7 +255,8 @@ class GlassTabBar extends StatelessWidget {
         color: isDark ? AppColors.white.op(0.06) : AppColors.white.op(0.55),
         borderRadius: BorderRadius.circular(100),
         border: Border.all(
-            color: (isDark ? AppColors.white : AppColors.coffee).op(0.12)),
+          color: (isDark ? AppColors.white : AppColors.coffee).op(0.12),
+        ),
       ),
       child: TabBar(
         controller: controller,
@@ -227,14 +271,22 @@ class GlassTabBar extends StatelessWidget {
         labelColor: AppColors.white,
         unselectedLabelColor: muted,
         labelStyle: const TextStyle(
-            fontFamily: AppTheme.fontBody, fontSize: 13.5, fontWeight: FontWeight.w800),
+          fontFamily: AppTheme.fontBody,
+          fontSize: 13.5,
+          fontWeight: FontWeight.w800,
+        ),
         unselectedLabelStyle: const TextStyle(
-            fontFamily: AppTheme.fontBody, fontSize: 13.5, fontWeight: FontWeight.w700),
+          fontFamily: AppTheme.fontBody,
+          fontSize: 13.5,
+          fontWeight: FontWeight.w700,
+        ),
         tabs: tabs
-            .map((String t) => Tab(
-                  height: 38,
-                  child: Text(t, maxLines: 1, overflow: TextOverflow.ellipsis),
-                ))
+            .map(
+              (String t) => Tab(
+                height: 38,
+                child: Text(t, maxLines: 1, overflow: TextOverflow.ellipsis),
+              ),
+            )
             .toList(),
       ),
     );
@@ -273,7 +325,10 @@ class WaitingRoomView extends ConsumerWidget {
         await action();
       } catch (e) {
         if (context.mounted) {
-          context.showSnack(ErrorMapper.map(e).localized(l10n.languageCode), error: true);
+          context.showSnack(
+            ErrorMapper.map(e).localized(l10n.languageCode),
+            error: true,
+          );
         }
       }
     }
@@ -299,11 +354,15 @@ class WaitingRoomView extends ConsumerWidget {
                       l10n.t('share_code_hint'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                          fontSize: 12, fontWeight: FontWeight.w600, color: muted),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: muted,
+                      ),
                     ),
                     const SizedBox(height: 10),
                     ShaderMask(
-                      shaderCallback: (Rect r) => AppGradients.gold.createShader(r),
+                      shaderCallback: (Rect r) =>
+                          AppGradients.gold.createShader(r),
                       child: Text(
                         room.code,
                         textDirection: TextDirection.ltr,
@@ -357,10 +416,12 @@ class WaitingRoomView extends ConsumerWidget {
             ),
           ),
 
-          GlassTabBar(tabs: <String>[
-            '${l10n.t('players')} (${players.length})',
-            l10n.t('chat'),
-          ]),
+          GlassTabBar(
+            tabs: <String>[
+              '${l10n.t('players')} (${players.length})',
+              l10n.t('chat'),
+            ],
+          ),
 
           Expanded(
             child: TabBarView(
@@ -369,22 +430,24 @@ class WaitingRoomView extends ConsumerWidget {
                   physics: const BouncingScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                   children: <Widget>[
-                    ...players.map((RoomPlayer p) => PlayerTile(
-                          player: p,
-                          isHost: p.userId == room.hostId,
-                          isMe: p.userId == controller.myId,
-                          onTap: p.userId == controller.myId
-                              ? null
-                              : () => showPlayerActionsSheet(
-                                    context: context,
-                                    ref: ref,
-                                    roomId: roomId,
-                                    userId: p.userId,
-                                    nickname: p.nickname,
-                                    isHost: isHost,
-                                    isMuted: p.isMuted,
-                                  ),
-                        )),
+                    ...players.map(
+                      (RoomPlayer p) => PlayerTile(
+                        player: p,
+                        isHost: p.userId == room.hostId,
+                        isMe: p.userId == controller.myId,
+                        onTap: p.userId == controller.myId
+                            ? null
+                            : () => showPlayerActionsSheet(
+                                context: context,
+                                ref: ref,
+                                roomId: roomId,
+                                userId: p.userId,
+                                nickname: p.nickname,
+                                isHost: isHost,
+                                isMuted: p.isMuted,
+                              ),
+                      ),
+                    ),
                     if (state.spectators.isNotEmpty) ...<Widget>[
                       Padding(
                         padding: const EdgeInsets.fromLTRB(4, 14, 4, 8),
@@ -398,12 +461,14 @@ class WaitingRoomView extends ConsumerWidget {
                           ),
                         ),
                       ),
-                      ...state.spectators.map((RoomPlayer p) => PlayerTile(
-                            player: p,
-                            isHost: false,
-                            isMe: p.userId == controller.myId,
-                            showReady: false,
-                          )),
+                      ...state.spectators.map(
+                        (RoomPlayer p) => PlayerTile(
+                          player: p,
+                          isHost: false,
+                          isMe: p.userId == controller.myId,
+                          showReady: false,
+                        ),
+                      ),
                     ],
                   ],
                 ),
@@ -428,7 +493,8 @@ class WaitingRoomView extends ConsumerWidget {
                                   label: l10n.t('cancel_ready'),
                                   icon: Icons.close_rounded,
                                   height: 54,
-                                  onTap: () => run(() => controller.setReady(false)),
+                                  onTap: () =>
+                                      run(() => controller.setReady(false)),
                                 )
                               : GradientButton(
                                   label: l10n.t('im_ready'),
@@ -438,18 +504,21 @@ class WaitingRoomView extends ConsumerWidget {
                                     AppColors.greenLight,
                                     AppColors.greenDeep,
                                   ],
-                                  onTap: () => run(() => controller.setReady(true)),
+                                  onTap: () =>
+                                      run(() => controller.setReady(true)),
                                 ),
                         ),
                       if (isHost) ...<Widget>[
-                        if (me != null && !me.isSpectator) const SizedBox(width: 10),
+                        if (me != null && !me.isSpectator)
+                          const SizedBox(width: 10),
                         Expanded(
                           child: canStart
                               ? GradientButton(
                                   label: l10n.t('start_game'),
                                   icon: Icons.play_arrow_rounded,
                                   height: 54,
-                                  onTap: () => run(() => controller.startGame()),
+                                  onTap: () =>
+                                      run(() => controller.startGame()),
                                 )
                               : GhostButton(
                                   label: l10n.t('start_game'),
@@ -467,7 +536,10 @@ class WaitingRoomView extends ConsumerWidget {
                       child: Text(
                         l10n.t('waiting_for_host'),
                         style: TextStyle(
-                            fontSize: 12, fontWeight: FontWeight.w600, color: muted),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: muted,
+                        ),
                       ),
                     ),
                 ],
@@ -498,7 +570,8 @@ class _PlayingView extends StatefulWidget {
   State<_PlayingView> createState() => _PlayingViewState();
 }
 
-class _PlayingViewState extends State<_PlayingView> with SingleTickerProviderStateMixin {
+class _PlayingViewState extends State<_PlayingView>
+    with SingleTickerProviderStateMixin {
   late final TabController _tabs;
 
   @override
@@ -512,10 +585,17 @@ class _PlayingViewState extends State<_PlayingView> with SingleTickerProviderSta
     super.didUpdateWidget(oldWidget);
     final GameRound? before = oldWidget.state.round;
     final GameRound? after = widget.state.round;
-    final bool wasPaused = oldWidget.state.session?.isPaused == true || oldWidget.state.room?.status == RoomStatus.paused;
-    final bool nowPaused = widget.state.session?.isPaused == true || widget.state.room?.status == RoomStatus.paused;
-    if (after != null && (before?.id != after.id || before?.stage != after.stage ||
-        (before?.isResolved != true && after.isResolved) || (!wasPaused && nowPaused))) {
+    final bool wasPaused =
+        oldWidget.state.session?.isPaused == true ||
+        oldWidget.state.room?.status == RoomStatus.paused;
+    final bool nowPaused =
+        widget.state.session?.isPaused == true ||
+        widget.state.room?.status == RoomStatus.paused;
+    if (after != null &&
+        (before?.id != after.id ||
+            before?.stage != after.stage ||
+            (before?.isResolved != true && after.isResolved) ||
+            (!wasPaused && nowPaused))) {
       _tabs.animateTo(0);
     }
   }
@@ -534,14 +614,29 @@ class _PlayingViewState extends State<_PlayingView> with SingleTickerProviderSta
     final bool isHost = widget.isHost;
     final AppLocalizations l10n = context.l10n;
     final GameRound? round = state.round;
-    final GameDefinition? definition = GameRegistry.of(state.session?.gameKey ?? '');
+    final GameDefinition? definition = GameRegistry.of(
+      state.session?.gameKey ?? '',
+    );
 
     if (round == null || definition == null) {
-      return Center(child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
-        const SizedBox(width: 42, height: 42, child: CircularProgressIndicator(strokeWidth: 3)),
-        const SizedBox(height: 12),
-        TextButton.icon(onPressed: controller.hardRefresh, icon: const Icon(Icons.refresh_rounded), label: Text(l10n.t('retry_round'))),
-      ]));
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            const SizedBox(
+              width: 42,
+              height: 42,
+              child: CircularProgressIndicator(strokeWidth: 3),
+            ),
+            const SizedBox(height: 12),
+            TextButton.icon(
+              onPressed: controller.hardRefresh,
+              icon: const Icon(Icons.refresh_rounded),
+              label: Text(l10n.t('retry_round')),
+            ),
+          ],
+        ),
+      );
     }
 
     final GameRoundContext ctx = GameRoundContext(
@@ -554,40 +649,45 @@ class _PlayingViewState extends State<_PlayingView> with SingleTickerProviderSta
     final RoomPlayer? me = state.playerById(controller.myId);
     final bool isDead = me != null && !me.isAlive;
     final bool isSpectator = me?.isSpectator ?? false;
-    final bool paused = state.session?.isPaused == true || state.room?.status == RoomStatus.paused;
+    final bool paused =
+        state.session?.isPaused == true ||
+        state.room?.status == RoomStatus.paused;
 
     final Widget gameArea = paused
         ? _PausedView(controller: controller, isHost: isHost)
         : round.isResolved
-            ? RoundResultView(ctx: ctx, definition: definition)
-            : (isSpectator
-                ? _SpectatorView(state: state)
-                : KeyedSubtree(key: ValueKey<String>('${round.id}:${round.stage}'), child: definition.buildRound(context, ctx)));
+        ? RoundResultView(ctx: ctx, definition: definition)
+        : (isSpectator
+              ? _SpectatorView(state: state)
+              : KeyedSubtree(
+                  key: ValueKey<String>('${round.id}:${round.stage}'),
+                  child: definition.buildRound(context, ctx),
+                ));
 
     return Column(
-        children: <Widget>[
-          GlassTabBar(
+      children: <Widget>[
+        GlassTabBar(
+          controller: _tabs,
+          accent: round.isMafiaNight ? AppColors.plum : AppColors.gold,
+          tabs: <String>[l10n.t('round'), l10n.t('chat')],
+        ),
+        Expanded(
+          child: TabBarView(
             controller: _tabs,
-            accent: round.isMafiaNight ? AppColors.plum : AppColors.gold,
-            tabs: <String>[l10n.t('round'), l10n.t('chat')],
+            children: <Widget>[
+              gameArea,
+              ChatPanel(
+                roomId: roomId,
+                state: state,
+                channel: (state.myRole?.isMafia ?? false) && round.isMafiaNight
+                    ? 'mafia'
+                    : 'public',
+                enabled: !isDead && !isSpectator,
+              ),
+            ],
           ),
-          Expanded(
-            child: TabBarView(
-              controller: _tabs,
-              children: <Widget>[
-                gameArea,
-                ChatPanel(
-                  roomId: roomId,
-                  state: state,
-                  channel: (state.myRole?.isMafia ?? false) && round.isMafiaNight
-                      ? 'mafia'
-                      : 'public',
-                  enabled: !isDead && !isSpectator,
-                ),
-              ],
-            ),
-          ),
-        ],
+        ),
+      ],
     );
   }
 }
@@ -600,25 +700,59 @@ class _PausedView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
-    return Center(child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: GlassCard(glowColor: AppColors.gold, padding: const EdgeInsets.all(28), child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          const Icon(Icons.pause_circle_filled_rounded, size: 76, color: AppColors.gold),
-          const SizedBox(height: 16),
-          Text(l10n.t('game_paused'), textAlign: TextAlign.center, style: const TextStyle(fontFamily: AppTheme.fontDisplay, fontSize: 24, fontWeight: FontWeight.w900)),
-          const SizedBox(height: 10),
-          Text(l10n.t('game_paused_hint'), textAlign: TextAlign.center, style: const TextStyle(height: 1.5)),
-          if (isHost) ...<Widget>[
-            const SizedBox(height: 22),
-            GradientButton(label: l10n.t('resume_game'), icon: Icons.play_arrow_rounded, onTap: () async {
-              try { await controller.resumeGame(); } catch (e) { if (context.mounted) context.showSnack(ErrorMapper.map(e).localized(l10n.languageCode), error: true); }
-            }),
-          ],
-        ],
-      )),
-    ));
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: GlassCard(
+          glowColor: AppColors.gold,
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              const Icon(
+                Icons.pause_circle_filled_rounded,
+                size: 76,
+                color: AppColors.gold,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                l10n.t('game_paused'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontFamily: AppTheme.fontDisplay,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                l10n.t('game_paused_hint'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(height: 1.5),
+              ),
+              if (isHost) ...<Widget>[
+                const SizedBox(height: 22),
+                GradientButton(
+                  label: l10n.t('resume_game'),
+                  icon: Icons.play_arrow_rounded,
+                  onTap: () async {
+                    try {
+                      await controller.resumeGame();
+                    } catch (e) {
+                      if (context.mounted)
+                        context.showSnack(
+                          ErrorMapper.map(e).localized(l10n.languageCode),
+                          error: true,
+                        );
+                    }
+                  },
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -642,11 +776,13 @@ class _SpectatorView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        ...state.activePlayers.map((RoomPlayer p) => PlayerTile(
-              player: p,
-              isHost: p.userId == state.room?.hostId,
-              showReady: false,
-            )),
+        ...state.activePlayers.map(
+          (RoomPlayer p) => PlayerTile(
+            player: p,
+            isHost: p.userId == state.room?.hostId,
+            showReady: false,
+          ),
+        ),
       ],
     );
   }
@@ -655,8 +791,9 @@ class _SpectatorView extends StatelessWidget {
 /// نص الدعوة الجاهز للصق في واتساب/تيليجرام.
 String buildInviteText(BuildContext context, String code) {
   final AppLocalizations l10n = context.l10n;
-  final StringBuffer buf =
-      StringBuffer(l10n.t('invite_message').replaceAll('{code}', code));
+  final StringBuffer buf = StringBuffer(
+    l10n.t('invite_message').replaceAll('{code}', code),
+  );
 
   final String link = Env.roomLink(code);
   if (link.isNotEmpty) {
@@ -685,8 +822,9 @@ Future<void> showInviteSheet(BuildContext context, String code) {
       final Color muted = isDark ? AppColors.mutedLight : AppColors.mutedDark;
 
       return ClipRRect(
-        borderRadius:
-            const BorderRadius.vertical(top: Radius.circular(AppTheme.rXl)),
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppTheme.rXl),
+        ),
         child: Container(
           decoration: BoxDecoration(
             color: isDark
@@ -694,7 +832,8 @@ Future<void> showInviteSheet(BuildContext context, String code) {
                 : AppColors.cream.op(0.97),
             border: Border(
               top: BorderSide(
-                  color: (isDark ? AppColors.white : AppColors.coffee).op(0.12)),
+                color: (isDark ? AppColors.white : AppColors.coffee).op(0.12),
+              ),
             ),
           ),
           child: SafeArea(
@@ -727,21 +866,28 @@ Future<void> showInviteSheet(BuildContext context, String code) {
                     l10n.t('invite_how'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                        fontSize: 12.5,
-                        height: 1.6,
-                        fontWeight: FontWeight.w600,
-                        color: muted),
+                      fontSize: 12.5,
+                      height: 1.6,
+                      fontWeight: FontWeight.w600,
+                      color: muted,
+                    ),
                   ),
                   const SizedBox(height: 18),
                   Container(
                     width: double.infinity,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 16,
+                    ),
                     decoration: BoxDecoration(
                       gradient: AppGradients.gold,
                       borderRadius: BorderRadius.circular(AppTheme.rLg),
-                      boxShadow: AppTheme.glow(AppColors.gold,
-                          opacity: 0.3, blur: 24, y: 10),
+                      boxShadow: AppTheme.glow(
+                        AppColors.gold,
+                        opacity: 0.3,
+                        blur: 24,
+                        y: 10,
+                      ),
                     ),
                     child: Text(
                       code,
