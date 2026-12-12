@@ -54,7 +54,7 @@ cd F:\lametna
 
 ## 2. إعداد Flutter و Android
 
-المشروع يتطلب **Flutter 3.44+، Dart 3.12+، Java 17**؛ استخدم أحدث إصدار من قناة **stable** حتى تتطابق أدوات Flutter مع إعداد البناء: **AGP 9.2.1 / Gradle 9.4.1 / Kotlin 2.4.20**. أقل إصدار أندرويد مدعوم الآن **API 24 (Android 7)** بسبب `app_links 7.x`؛ جهاز Motorola edge 5G UW 2021 يعمل بأندرويد أحدث من ذلك.
+المشروع يتطلب **Flutter 3.44+، Dart 3.12+، Java 17**؛ يُفضّل أحدث إصدار من قناة **stable**. إعداد البناء مطابق لـ **Flutter 3.50.3**: **AGP 9.3.1 / Gradle 9.5.0 / Kotlin 2.4.20**. أُعلن عن إضافة Android للمكتبات في `settings.gradle.kts` حتى تتمكن إضافات Flutter مثل `app_links` من استخدام `com.android.library` دون تحديد نسخة داخلها. أقل إصدار أندرويد مدعوم الآن **API 24 (Android 7)** بسبب `app_links 7.x`؛ جهاز Motorola edge 5G UW 2021 يعمل بأندرويد أحدث من ذلك.
 
 ```powershell
 flutter --version
@@ -117,21 +117,41 @@ supabase functions deploy tick-rounds --no-verify-jwt
 
 ## 4. إذا بقي خطأ Gradle
 
-أرسل الناتج الكامل لهذه الأوامر، وليس سطر `NullPointerException` وحده:
+إذا ظهر `Timeout waiting to lock build logic queue`، أغلق أي بناء آخر أو مزامنة Gradle في Android Studio/VS Code. إضافة Java في VS Code (`redhat.java`) قد تشغّل عملية Java مستقلة؛ أغلق VS Code تمامًا مؤقتًا إذا كانت هي مالكة القفل، ثم أوقف خدمات Gradle:
 
 ```powershell
-flutter doctor -v
-flutter run -v --dart-define-from-file=env.json
+cd F:\lametna\android
+.\gradlew.bat --stop
 ```
 
-إذا أردت فحص إعداد إضافة `app_links` مباشرة بعد `flutter pub get`:
+لا توقف عملية Java عشوائية ولا تحذف مجلد `.gradle` بالكامل. إذا بقي القفل، افحص `Owner PID` فقط ثم أوقفه إن تأكدت أنه عملية Gradle قديمة:
 
 ```powershell
+Get-Process -Id OWNER_PID -ErrorAction SilentlyContinue | Select-Object Id, ProcessName, Path
+```
+
+استبدل `OWNER_PID` بالرقم من الخطأ. إذا لم تعد العملية موجودة ولا يوجد بناء نشط، يمكن حذف `android\.gradle\noVersion\buildLogic.lock` وحده ثم إعادة المحاولة.
+
+إذا ظهر `A problem occurred configuring project ':app_links'`، فحص الإضافة مباشرة يعطي سببًا أدق من رسالة Flutter المختصرة:
+
+```powershell
+cd F:\lametna
+flutter pub get
 cd android
-.\gradlew.bat :app_links:tasks --stacktrace
+.\gradlew.bat :app_links:help --stacktrace
 cd ..
 ```
 
-لا تحذف مجلد `.gradle` بالكامل ولا تغيّر إصدارات AGP يدويًا؛ الإصدارات المتوافقة موجودة في المشروع وقالب `tool/android_overrides`.
+يمكن أيضًا التحقق من أن ملف بناء الإضافة موجود في مسار Pub Cache الذي يقرأه Flutter:
+
+```powershell
+cd F:\lametna
+$meta = Get-Content .\.flutter-plugins-dependencies -Raw | ConvertFrom-Json
+$plugin = $meta.plugins.android | Where-Object { $_.name -eq 'app_links' }
+$plugin | Select-Object name, path
+Get-ChildItem -LiteralPath (Join-Path $plugin.path 'android') -Filter 'build.gradle*' | Select-Object Name, Length
+```
+
+أرسل نسخة `flutter --version` وقسم `Caused by:` مع أول 15–20 سطرًا بعده، أو رسالة أن ملف البناء مفقود. لا ترسل `env.json` أو سجلًا كاملًا قد يتضمن قيم Dart defines. لا تغيّر إصدارات AGP يدويًا؛ الإصدارات المتوافقة موجودة في المشروع وقالب `tool/android_overrides`.
 
 </div>

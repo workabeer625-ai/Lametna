@@ -19,8 +19,10 @@ pluginManagement {
 
 plugins {
     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
-    // Keep AGP aligned with app_links 7.x; AGP 9.2.x needs Gradle 9.4.1+.
-    id("com.android.application") version "9.2.1" apply false
+    // Match Flutter 3.50 stable. Declare the library ID for included Flutter plugins
+    // that use the plugins DSL without a version (for example app_links).
+    id("com.android.application") version "9.3.1" apply false
+    id("com.android.library") version "9.3.1" apply false
     id("org.jetbrains.kotlin.android") version "2.4.20" apply false
 }
 

@@ -29,7 +29,9 @@ jobs:
           tar -C tool/android_overrides --exclude='.gradle' --exclude='*/.gradle/*' -cf - . | tar -C android -xf -
 
       - name: تثبيت الحزم
-        run: flutter pub get
+        run: |
+          flutter --version
+          flutter pub get
 
       - name: تنسيق الكود المتغير على الفرع
         run: |
@@ -83,6 +85,51 @@ jobs:
             grep -E 'What went wrong|Could not|Exception|failed|error:|Error|NPE|NullPointer' /tmp/flutter-build.log | tail -15 | while IFS= read -r line; do printf '::error::%s\n' "$line"; done
           fi
           exit "$status"
+
+  windows-android:
+    name: بناء Android على ويندوز
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: توليد Android وتطبيق إعدادات المشروع
+        shell: bash
+        run: |
+          set -e
+          cp pubspec.yaml pubspec.ci.yaml
+          flutter create --platforms=android --org app.lametna --project-name lametna .
+          cp pubspec.ci.yaml pubspec.yaml
+          rm -f pubspec.ci.yaml test/widget_test.dart
+          tar -C tool/android_overrides --exclude='.gradle' --exclude='*/.gradle/*' -cf - . | tar -C android -xf -
+          cmp android/settings.gradle.kts tool/android_overrides/settings.gradle.kts
+          cmp android/gradle/wrapper/gradle-wrapper.properties tool/android_overrides/gradle/wrapper/gradle-wrapper.properties
+
+      - name: تثبيت الحزم
+        shell: pwsh
+        run: |
+          flutter --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter pub get
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: فحص تهيئة app_links
+        shell: pwsh
+        working-directory: android
+        run: |
+          .\gradlew.bat :app_links:help --stacktrace
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: بناء APK على ويندوز
+        shell: pwsh
+        run: |
+          flutter build apk --debug --dart-define=SUPABASE_URL=https://example.supabase.co --dart-define=SUPABASE_ANON_KEY=ci_placeholder_key_not_a_real_secret
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   sql:
     name: فحص صياغة SQL
