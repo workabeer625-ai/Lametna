@@ -212,6 +212,17 @@ class ErrorMapper {
       );
     }
 
+    final String code = _extractCode(error.toString());
+    final List<String>? known = _messages[code];
+    if (known != null) {
+      return AppException(
+        code,
+        messageAr: known[0],
+        messageEn: known[1],
+        cause: error,
+      );
+    }
+
     return AppException(
       'UNKNOWN',
       messageAr: 'حدث خطأ غير متوقع.',

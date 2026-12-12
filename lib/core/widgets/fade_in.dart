@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 /// دخول متدرّج: تلاشٍ + انزلاق + لمسة تكبير — يعطي الشاشات إحساساً حديثاً.
@@ -21,11 +23,17 @@ class FadeInUp extends StatefulWidget {
   State<FadeInUp> createState() => _FadeInUpState();
 }
 
-class _FadeInUpState extends State<FadeInUp> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: widget.duration);
-  late final Animation<double> _curve =
-      CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
+class _FadeInUpState extends State<FadeInUp>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: widget.duration,
+  );
+  late final Animation<double> _curve = CurvedAnimation(
+    parent: _c,
+    curve: Curves.easeOutCubic,
+  );
+  Timer? _delay;
 
   @override
   void initState() {
@@ -33,7 +41,7 @@ class _FadeInUpState extends State<FadeInUp> with SingleTickerProviderStateMixin
     if (widget.delay == Duration.zero) {
       _c.forward();
     } else {
-      Future<void>.delayed(widget.delay, () {
+      _delay = Timer(widget.delay, () {
         if (mounted) _c.forward();
       });
     }
@@ -41,6 +49,7 @@ class _FadeInUpState extends State<FadeInUp> with SingleTickerProviderStateMixin
 
   @override
   void dispose() {
+    _delay?.cancel();
     _c.dispose();
     super.dispose();
   }

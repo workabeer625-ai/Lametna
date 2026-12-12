@@ -65,7 +65,7 @@ jobs:
           status=$?
           tail -150 /tmp/flutter-test.log
           if [ "$status" -ne 0 ]; then
-            details=$(grep -E 'EXCEPTION|Error:|Expected:|Actual:|failed|NoSuchMethod|type ' /tmp/flutter-test.log | head -35 | sed ':a;N;$!ba;s/\n/%0A/g')
+            details=$(grep -E 'EXCEPTION|Error:|Expected:|Actual:|failed|NoSuchMethod|type |Timer|pending' /tmp/flutter-test.log | head -40 | sed ':a;N;$!ba;s/\n/%0A/g')
             if [ -n "$details" ]; then printf '::error::%s\n' "$details"; fi
           fi
           exit "$status"
@@ -94,7 +94,7 @@ jobs:
           version: latest
       - name: بدء Supabase محليًا وتطبيق الترحيلات والبذور
         run: |
-          supabase start
+          supabase start || { supabase stop; supabase start; }
           supabase db reset
       - name: اختبارات RLS وقواعد اللعب
         run: |
