@@ -126,7 +126,7 @@ class ErrorMapper {
       // GoTrue wraps transport failures (and their URL) in this exception.
       if (_isDnsFailure(m)) return _dnsError(error);
       if (error is AuthRetryableFetchException && error.statusCode != null) {
-        return _serverError(error);
+        return _serverError(error, statusCode: error.statusCode);
       }
       if (_isTransportFailure(m)) return NetworkException(error);
       if (error is AuthRetryableFetchException) return _serverError(error);
@@ -186,10 +186,23 @@ class ErrorMapper {
         messageAr: 'تعذر إتمام العملية: ${error.message}',
         messageEn: error.message,
         cause: error,
+        causeCode: error.code,
+        statusCode: error.statusCode,
       );
     }
 
     if (error is PostgrestException) {
+      if (_isSchemaMissing(error)) {
+        return AppException(
+          'SCHEMA_MISSING',
+          messageAr:
+              'قاعدة بيانات التطبيق غير مهيأة أو غير محدثة. تأكد من تطبيق ترحيلات Supabase ثم أعد المحاولة.',
+          messageEn:
+              'The app database is not initialized or is out of date. Apply the Supabase migrations and try again.',
+          cause: error,
+          causeCode: error.code,
+        );
+      }
       final String code = _extractCode(error.message);
       final List<String>? known = _messages[code];
       if (known != null) {
@@ -220,6 +233,7 @@ class ErrorMapper {
         messageAr: 'حدث خطأ في الخادم. حاول مرة أخرى.',
         messageEn: 'Server error. Please try again.',
         cause: error,
+        causeCode: error.code,
       );
     }
 
@@ -263,6 +277,26 @@ class ErrorMapper {
         m.contains('تعذر حل اسم المضيف');
   }
 
+  static bool _isSchemaMissing(PostgrestException error) {
+    final String code = (error.code ?? '').toUpperCase();
+    if (const <String>{
+      '42P01',
+      '42703',
+      '42883',
+      'PGRST202',
+      'PGRST205',
+    }.contains(code)) {
+      return true;
+    }
+    final String m = error.message.toLowerCase();
+    return m.contains('could not find the table') ||
+        m.contains('could not find the function') ||
+        (m.contains('does not exist') &&
+            (m.contains('relation') ||
+                m.contains('column') ||
+                m.contains('function')));
+  }
+
   static bool _isTransportFailure(String message) {
     final String m = message.toLowerCase();
     return m.contains('clientexception') ||
@@ -286,12 +320,14 @@ class ErrorMapper {
     cause: error,
   );
 
-  static AppException _serverError(Object error) => AppException(
-    'SERVER_ERROR',
-    messageAr: 'تعذر الاتصال بالخادم. حاول مرة أخرى لاحقًا.',
-    messageEn: 'Could not connect to the server. Please try again later.',
-    cause: error,
-  );
+  static AppException _serverError(Object error, {String? statusCode}) =>
+      AppException(
+        'SERVER_ERROR',
+        messageAr: 'تعذر الاتصال بالخادم. حاول مرة أخرى لاحقًا.',
+        messageEn: 'Could not connect to the server. Please try again later.',
+        cause: error,
+        statusCode: statusCode,
+      );
 
   /// أكواد الأخطاء تصل مثل: `SOME_CODE` أو مغلفة برسالة Postgres.
   static String _extractCode(String message) {

@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../core/errors/app_exception.dart';
 import '../core/errors/error_mapper.dart';
 import '../core/network/env.dart';
 import '../models/models.dart';
@@ -40,8 +42,10 @@ class SupabaseService {
   Future<T> _guard<T>(Future<T> Function() action) async {
     try {
       return await action();
-    } catch (e) {
-      throw ErrorMapper.map(e);
+    } catch (e, stack) {
+      final AppException mapped = ErrorMapper.map(e);
+      if (kDebugMode) debugPrint('Lametna request failed: $mapped');
+      Error.throwWithStackTrace(mapped, stack);
     }
   }
 

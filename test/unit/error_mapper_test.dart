@@ -60,7 +60,62 @@ void main() {
 
     expect(mapped.code, 'SERVER_ERROR');
     expect(mapped.localized('ar'), isNot(contains('upstream')));
+    expect(mapped.toString(), contains('AuthRetryableFetchException'));
+    expect(mapped.toString(), contains('status=503'));
+    expect(mapped.toString(), isNot(contains('upstream')));
     expect(mapped.cause, same(error));
+  });
+
+  test('missing schema is distinguished from an unknown server error', () {
+    const PostgrestException error = PostgrestException(
+      message: 'Could not find the table public.profiles in the schema cache',
+      code: 'PGRST205',
+      details: 'private database detail',
+      hint: 'private hint',
+    );
+
+    final AppException mapped = ErrorMapper.map(error);
+
+    expect(mapped.code, 'SCHEMA_MISSING');
+    expect(mapped.localized('ar'), contains('Supabase'));
+    expect(mapped.localized('en'), contains('migrations'));
+    expect(mapped.toString(), contains('PostgrestException'));
+    expect(mapped.toString(), contains('code=PGRST205'));
+    expect(mapped.toString(), isNot(contains('private')));
+    expect(mapped.toString(), isNot(contains('profiles')));
+    expect(mapped.cause, same(error));
+  });
+
+  test('schema message is recognized when no SQL code is available', () {
+    const PostgrestException error = PostgrestException(
+      message: 'relation public.profiles does not exist',
+    );
+
+    expect(ErrorMapper.map(error).code, 'SCHEMA_MISSING');
+  });
+
+  test('unknown database errors expose only a safe SQL code', () {
+    const PostgrestException error = PostgrestException(
+      message: 'private database message',
+      code: 'XX000',
+      details: 'private details',
+    );
+
+    final AppException mapped = ErrorMapper.map(error);
+
+    expect(mapped.code, 'SERVER_ERROR');
+    expect(mapped.toString(), contains('code=XX000'));
+    expect(mapped.toString(), isNot(contains('private')));
+  });
+
+  test('debug descriptions reject arbitrary tokens that may be secrets', () {
+    const AppException error = AppException(
+      'SERVER_ERROR',
+      causeCode: 'private_token_123456',
+      statusCode: 'private-status',
+    );
+
+    expect(error.toString(), 'AppException(SERVER_ERROR)');
   });
 
   test('auth API errors still use their specific messages', () {
