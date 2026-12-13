@@ -21,7 +21,9 @@ class LeaderboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = context.l10n;
     final LeaderboardQuery query = ref.watch(leaderboardQueryProvider);
-    final AsyncValue<List<LeaderboardEntry>> async = ref.watch(leaderboardProvider);
+    final AsyncValue<List<LeaderboardEntry>> async = ref.watch(
+      leaderboardProvider,
+    );
     final String? myId = ref.watch(profileProvider).valueOrNull?.id;
 
     return Scaffold(
@@ -31,7 +33,10 @@ class LeaderboardScreen extends ConsumerWidget {
           bottom: false,
           child: Column(
             children: <Widget>[
-              ScreenHeader(title: l10n.t('leaderboard'), accent: AppColors.gold),
+              ScreenHeader(
+                title: l10n.t('leaderboard'),
+                accent: AppColors.gold,
+              ),
 
               // ── المرشّحات ──────────────────────────────────
               Padding(
@@ -44,9 +49,9 @@ class LeaderboardScreen extends ConsumerWidget {
                         selected: query.scope,
                         labelOf: (String s) => l10n.t('scope_$s'),
                         accent: AppColors.green,
-                        onChanged: (String v) => ref
-                            .read(leaderboardQueryProvider.notifier)
-                            .state = query.copyWith(scope: v),
+                        onChanged: (String v) =>
+                            ref.read(leaderboardQueryProvider.notifier).state =
+                                query.copyWith(scope: v),
                       ),
                       const SizedBox(height: 8),
                       _Segmented(
@@ -54,9 +59,9 @@ class LeaderboardScreen extends ConsumerWidget {
                         selected: query.period,
                         labelOf: (String p) => l10n.t('period_$p'),
                         accent: AppColors.gold,
-                        onChanged: (String v) => ref
-                            .read(leaderboardQueryProvider.notifier)
-                            .state = query.copyWith(period: v),
+                        onChanged: (String v) =>
+                            ref.read(leaderboardQueryProvider.notifier).state =
+                                query.copyWith(period: v),
                       ),
                     ],
                   ),
@@ -66,32 +71,43 @@ class LeaderboardScreen extends ConsumerWidget {
               Expanded(
                 child: async.when(
                   loading: () => const LoadingView(),
-                  error: (Object e, _) =>
-                      ErrorView(error: e, onRetry: () => ref.invalidate(leaderboardProvider)),
+                  error: (Object e, _) => ErrorView(
+                    error: e,
+                    onRetry: () => ref.invalidate(leaderboardProvider),
+                  ),
                   data: (List<LeaderboardEntry> list) {
                     if (list.isEmpty) {
                       return EmptyView(
-                          icon: Icons.leaderboard_outlined,
-                          message: l10n.t('no_leaderboard'));
+                        icon: Icons.leaderboard_outlined,
+                        message: l10n.t('no_leaderboard'),
+                      );
                     }
-                    final List<LeaderboardEntry> top =
-                        list.take(3).toList(growable: false);
-                    final List<LeaderboardEntry> rest =
-                        list.length > 3 ? list.sublist(3) : <LeaderboardEntry>[];
+                    final List<LeaderboardEntry> top = list
+                        .take(3)
+                        .toList(growable: false);
+                    final List<LeaderboardEntry> rest = list.length > 3
+                        ? list.sublist(3)
+                        : <LeaderboardEntry>[];
 
                     return RefreshIndicator(
-                      onRefresh: () async => ref.invalidate(leaderboardProvider),
+                      onRefresh: () async =>
+                          ref.invalidate(leaderboardProvider),
                       child: ListView(
                         physics: const BouncingScrollPhysics(
-                            parent: AlwaysScrollableScrollPhysics()),
+                          parent: AlwaysScrollableScrollPhysics(),
+                        ),
                         padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
                         children: <Widget>[
-                          FadeInUp(child: _Podium(top: top, myId: myId)),
+                          FadeInUp(
+                            child: _Podium(top: top, myId: myId),
+                          ),
                           const SizedBox(height: 18),
                           ...List<Widget>.generate(
                             rest.length,
                             (int i) => FadeInUp(
-                              delay: Duration(milliseconds: 30 * (i < 8 ? i : 8)),
+                              delay: Duration(
+                                milliseconds: 30 * (i < 8 ? i : 8),
+                              ),
                               child: _RankRow(
                                 entry: rest[i],
                                 isMe: rest[i].userId == myId,
@@ -138,8 +154,9 @@ class _Segmented extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? AppColors.white.op(0.06) : AppColors.white.op(0.55),
         borderRadius: BorderRadius.circular(100),
-        border:
-            Border.all(color: (isDark ? AppColors.white : AppColors.coffee).op(0.12)),
+        border: Border.all(
+          color: (isDark ? AppColors.white : AppColors.coffee).op(0.12),
+        ),
       ),
       child: Row(
         children: values.map((String v) {
@@ -156,8 +173,9 @@ class _Segmented extends StatelessWidget {
                 decoration: BoxDecoration(
                   gradient: on ? AppGradients.from(accent) : null,
                   borderRadius: BorderRadius.circular(100),
-                  boxShadow:
-                      on ? AppTheme.glow(accent, opacity: 0.32, blur: 14, y: 5) : null,
+                  boxShadow: on
+                      ? AppTheme.glow(accent, opacity: 0.32, blur: 14, y: 5)
+                      : null,
                 ),
                 child: Text(
                   labelOf(v),
@@ -188,22 +206,20 @@ class _Podium extends StatelessWidget {
   Widget build(BuildContext context) {
     LeaderboardEntry? at(int i) => top.length > i ? top[i] : null;
 
-    return SizedBox(
-      height: 230,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: <Widget>[
-          Expanded(
-              child: _PodiumSpot(
-                  entry: at(1), place: 2, height: 112, myId: myId)),
-          Expanded(
-              child: _PodiumSpot(
-                  entry: at(0), place: 1, height: 150, myId: myId)),
-          Expanded(
-              child: _PodiumSpot(
-                  entry: at(2), place: 3, height: 92, myId: myId)),
-        ],
-      ),
+    // The tallest spot sizes the row so the crown and scaled text never clip.
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: <Widget>[
+        Expanded(
+          child: _PodiumSpot(entry: at(1), place: 2, height: 112, myId: myId),
+        ),
+        Expanded(
+          child: _PodiumSpot(entry: at(0), place: 1, height: 150, myId: myId),
+        ),
+        Expanded(
+          child: _PodiumSpot(entry: at(2), place: 3, height: 92, myId: myId),
+        ),
+      ],
     );
   }
 }
@@ -241,7 +257,7 @@ class _PodiumSpot extends StatelessWidget {
     };
 
     return Column(
-      mainAxisAlignment: MainAxisAlignment.end,
+      mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         if (place == 1)
           const Padding(
@@ -273,6 +289,7 @@ class _PodiumSpot extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Container(
+          width: double.infinity,
           height: height,
           margin: const EdgeInsets.symmetric(horizontal: 4),
           decoration: BoxDecoration(
@@ -333,8 +350,9 @@ class _RankRow extends StatelessWidget {
                 : (isDark ? AppColors.white : AppColors.coffee).op(0.10),
             width: isMe ? 1.4 : 1,
           ),
-          boxShadow:
-              isMe ? AppTheme.glow(AppColors.gold, opacity: 0.2, blur: 16, y: 6) : null,
+          boxShadow: isMe
+              ? AppTheme.glow(AppColors.gold, opacity: 0.2, blur: 16, y: 6)
+              : null,
         ),
         child: Row(
           children: <Widget>[
@@ -362,7 +380,10 @@ class _RankRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w800, color: ink),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: ink,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -371,7 +392,10 @@ class _RankRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        fontSize: 11.5, fontWeight: FontWeight.w600, color: muted),
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: muted,
+                    ),
                   ),
                 ],
               ),
