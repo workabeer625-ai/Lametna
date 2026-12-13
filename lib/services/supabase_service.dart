@@ -39,12 +39,17 @@ class SupabaseService {
     );
   }
 
-  Future<T> _guard<T>(Future<T> Function() action) async {
+  Future<T> _guard<T>(Future<T> Function() action, {String? operation}) async {
     try {
       return await action();
     } catch (e, stack) {
       final AppException mapped = ErrorMapper.map(e);
-      if (kDebugMode) debugPrint('Lametna request failed: $mapped');
+      if (kDebugMode) {
+        final String context = operation == null
+            ? ''
+            : ' (operation=$operation)';
+        debugPrint('Lametna request failed: $mapped$context');
+      }
       Error.throwWithStackTrace(mapped, stack);
     }
   }
@@ -357,7 +362,7 @@ class SupabaseService {
     return Room.fromMap(
       Map<String, dynamic>.from(data as Map<dynamic, dynamic>),
     );
-  });
+  }, operation: 'fetchMyActiveRoom');
 
   Future<Room?> fetchRoom(String roomId) => _guard(() async {
     final Map<String, dynamic>? data = await _client
@@ -445,7 +450,7 @@ class SupabaseService {
     return GameSession.fromMap(
       Map<String, dynamic>.from(data as Map<dynamic, dynamic>),
     );
-  });
+  }, operation: 'startGame');
 
   Future<GameSession?> fetchActiveSession(String roomId) => _guard(() async {
     final Map<String, dynamic>? data = await _client
@@ -456,7 +461,7 @@ class SupabaseService {
         .limit(1)
         .maybeSingle();
     return data == null ? null : GameSession.fromMap(data);
-  });
+  }, operation: 'fetchActiveSession');
 
   Future<GameRound?> fetchCurrentRound(String sessionId) => _guard(() async {
     final Map<String, dynamic>? data = await _client
@@ -469,7 +474,7 @@ class SupabaseService {
         .limit(1)
         .maybeSingle();
     return data == null ? null : GameRound.fromMap(data);
-  });
+  }, operation: 'fetchCurrentRound');
 
   Future<Map<String, dynamic>> fetchMyRoundStatus(String roundId) =>
       _guard(() async {
@@ -480,7 +485,7 @@ class SupabaseService {
         return data == null
             ? <String, dynamic>{}
             : Map<String, dynamic>.from(data as Map<dynamic, dynamic>);
-      });
+      }, operation: 'fetchMyRoundStatus');
 
   Future<Map<String, dynamic>> advanceRound(String sessionId) =>
       _guard(() async {
@@ -491,13 +496,14 @@ class SupabaseService {
         return data == null
             ? <String, dynamic>{}
             : Map<String, dynamic>.from(data as Map<dynamic, dynamic>);
-      });
+      }, operation: 'advanceRound');
 
   Future<void> pauseGame(String roomId) => _guard(
     () => _client.rpc<void>(
       'pause_game',
       params: <String, dynamic>{'p_room': roomId},
     ),
+    operation: 'pauseGame',
   );
 
   Future<void> resumeGame(String roomId) => _guard(
@@ -505,6 +511,7 @@ class SupabaseService {
       'resume_game',
       params: <String, dynamic>{'p_room': roomId},
     ),
+    operation: 'resumeGame',
   );
 
   Future<void> submitAnswer(String roundId, Map<String, dynamic> payload) =>
@@ -594,7 +601,7 @@ class SupabaseService {
     return data == null
         ? <String, dynamic>{}
         : Map<String, dynamic>.from(data as Map<dynamic, dynamic>);
-  });
+  }, operation: 'resolveRound');
 
   Future<void> playAgain(String roomId) => _guard(
     () => _client.rpc<void>(

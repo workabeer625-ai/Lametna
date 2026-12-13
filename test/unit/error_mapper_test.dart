@@ -94,6 +94,38 @@ void main() {
     expect(ErrorMapper.map(error).code, 'SCHEMA_MISSING');
   });
 
+  test('a missing column is recognized even when only HTTP 400 is supplied', () {
+    const PostgrestException error = PostgrestException(
+      message:
+          "Could not find the 'next_round_at' column of 'rounds' in the schema cache",
+      code: '400',
+    );
+
+    final AppException mapped = ErrorMapper.map(error);
+
+    expect(mapped.code, 'SCHEMA_MISSING');
+    expect(
+      mapped.toString(),
+      'AppException(SCHEMA_MISSING, PostgrestException, code=400)',
+    );
+    expect(mapped.toString(), isNot(contains('next_round_at')));
+  });
+
+  test('PostgREST column and RPC schema codes are recognized', () {
+    for (final String code in <String>['PGRST204', 'PGRST202']) {
+      final PostgrestException error = PostgrestException(
+        message: 'private database message',
+        code: code,
+      );
+
+      final AppException mapped = ErrorMapper.map(error);
+
+      expect(mapped.code, 'SCHEMA_MISSING');
+      expect(mapped.toString(), contains('code=$code'));
+      expect(mapped.toString(), isNot(contains('private')));
+    }
+  });
+
   test('unknown database errors expose only a safe SQL code', () {
     const PostgrestException error = PostgrestException(
       message: 'private database message',

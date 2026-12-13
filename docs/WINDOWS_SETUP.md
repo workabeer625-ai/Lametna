@@ -116,7 +116,32 @@ flutter devices
 
 هذا غلاف خطأ عام، وليس سبب الخطأ وحده. في **Run and Debug → BREAKPOINTS** ألغِ تحديد **All Exceptions** إذا كان مفعّلًا، واترك **Uncaught Exceptions** مفعّلًا؛ قد يتوقف VS Code عند خطأ معالج بالفعل إذا كان الخيار الأول مفعّلًا. اضغط **Continue** لمتابعة التطبيق. إذا ظهر التوقف مرة أخرى، انسخ فقط أول 3–5 أسماء ملفات/دوال من **CALL STACK**، وأي رمز آمن يظهر مثل `code=PGRST205` أو `status=503`. لا ترسل محتويات **Variables** أو `env.json` أو أي مفاتيح.
 
-إذا ظهر `SCHEMA_MISSING` أو `PGRST205`/`PGRST202`/`42P01`، فغالبًا قاعدة البيانات غير مهيأة أو غير محدثة؛ راجع قسم ترحيلات Supabase أدناه. إذا ظهر `AuthRetryableFetchException` مع `status=5xx`، فتحقق من حالة المشروع وسجلات Auth في لوحة Supabase. لا تغيّر المفاتيح عشوائيًا.
+إذا ظهر `SCHEMA_MISSING` أو `PGRST205`/`PGRST202`/`PGRST204`/`42P01`، فغالبًا قاعدة البيانات غير مهيأة أو غير محدثة؛ راجع قسم ترحيلات Supabase أدناه. إذا ظهر `AuthRetryableFetchException` مع `status=5xx`، فتحقق من حالة المشروع وسجلات Auth في لوحة Supabase. لا تغيّر المفاتيح عشوائيًا.
+
+### إذا ظهر الخطأ من `fetchCurrentRound` أو `my_round_status`
+
+`next_round_at` و`paused_at` ودوال `my_active_room` و`my_round_status` و`advance_round` و`pause_game` و`resume_game` تُضاف في `supabase/migrations/20240101000016_gameplay_reliability.sql`. إذا كان مشروع Supabase قديمًا، فالتطبيق الجديد لن يستطيع تحميل الجولة حتى تُطبَّق هذه الترحيلة. من واجهة Supabase: **SQL Editor → New query**، ثم افتح الملف في VS Code وانسخ محتواه كاملًا وألصقه في SQL Editor واضغط **Run**. إذا كانت الترحيلات 0001–0015 غير مطبّقة، طبّقها بالترتيب أولًا؛ لا تعِد تشغيلها إذا كانت موجودة بالفعل. إذا كنت تستخدم Supabase CLI، فالأفضل تطبيقها عبر `supabase db push` بدل النسخ اليدوي؛ راجع القسم 3.
+
+`fetchCurrentRound` يقرأ جدول `rounds` مباشرةً ويطلب `next_round_at`؛ ليس استدعاء RPC. أمّا `fetchMyRoundStatus` فيستدعي `my_round_status`، و`fetchMyActiveRoom` يستدعي `my_active_room` عند فتح الواجهة الرئيسية. يظهر اسم العملية في سجل Debug بصيغة `operation=...`؛ إذا بقي الخطأ، أرسل اسم العملية والرمز فقط دون بيانات حساسة.
+
+للتحقق من وجود الأجزاء المطلوبة فقط، شغّل هذا الاستعلام من SQL Editor:
+
+```sql
+select
+  exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'rounds' and column_name = 'next_round_at') as next_round_at,
+  exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'game_sessions' and column_name = 'paused_at') as paused_at,
+  to_regprocedure('public.my_active_room()') is not null as my_active_room,
+  to_regprocedure('public.my_round_status(uuid)') is not null as my_round_status,
+  to_regprocedure('public.advance_round(uuid)') is not null as advance_round,
+  to_regprocedure('public.pause_game(uuid)') is not null as pause_game,
+  to_regprocedure('public.resume_game(uuid)') is not null as resume_game,
+  case when exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'rounds' and column_name = 'next_round_at')
+    then has_column_privilege('authenticated', 'public.rounds', 'next_round_at', 'SELECT') else false end as round_column_access,
+  coalesce(has_function_privilege('authenticated', to_regprocedure('public.my_active_room()'), 'EXECUTE'), false) as active_room_access,
+  coalesce(has_function_privilege('authenticated', to_regprocedure('public.my_round_status(uuid)'), 'EXECUTE'), false) as round_status_access;
+```
+
+إذا ظهر `false` لأي جزء، فتأكد من تطبيق الترحيلة 0016 كاملة ومن نجاحها. إذا كانت كل القيم `true` وبقي `PGRST202`/`PGRST204` أو `400`، شغّل `NOTIFY pgrst, 'reload schema';` في SQL Editor لتحديث ذاكرة PostgREST، ثم أعد المحاولة داخل التطبيق أو أعد Debug. لا تغيّر `env.json` لهذا الخطأ.
 
 ## 3. تطبيق إصلاح الجولات على Supabase
 

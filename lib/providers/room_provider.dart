@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/constants/app_constants.dart';
+import '../core/errors/app_exception.dart';
+import '../core/errors/error_mapper.dart';
 import '../core/utils/server_clock.dart';
 import '../models/models.dart';
 import '../services/realtime_service.dart';
@@ -156,7 +158,14 @@ class RoomController extends AutoDisposeFamilyAsyncNotifier<RoomState, String> {
     if (session != null && session.isRunning) {
       round = await _service.fetchCurrentRound(session.id);
       if (round != null) {
-        status = await _service.fetchMyRoundStatus(round.id);
+        try {
+          status = await _service.fetchMyRoundStatus(round.id);
+        } catch (e) {
+          // The RPC is optional UI state, not the source of round/score data.
+          // Keep the room available on older schemas; the service logs the error.
+          final AppException mapped = ErrorMapper.map(e);
+          if (mapped.code != 'SCHEMA_MISSING') rethrow;
+        }
         if (round.isResolved) {
           answers = await _service.fetchRoundAnswers(round.id);
         }

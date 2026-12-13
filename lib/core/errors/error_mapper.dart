@@ -284,6 +284,7 @@ class ErrorMapper {
       '42703',
       '42883',
       'PGRST202',
+      'PGRST204',
       'PGRST205',
     }.contains(code)) {
       return true;
@@ -291,6 +292,7 @@ class ErrorMapper {
     final String m = error.message.toLowerCase();
     return m.contains('could not find the table') ||
         m.contains('could not find the function') ||
+        (m.contains('could not find') && m.contains('column')) ||
         (m.contains('does not exist') &&
             (m.contains('relation') ||
                 m.contains('column') ||
