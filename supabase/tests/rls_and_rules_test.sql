@@ -22,20 +22,39 @@ begin
   end if;
 end $$;
 
--- ينتحل شخصية مستخدم مصادق عليه كما يفعل PostgREST
-create or replace function pg_temp.act_as(p_user uuid)
+-- يحاكي هوية PostgREST مع role authenticated ومطالبات JWT للاختبار فقط.
+-- يفشل فورًا إذا لم تتبدل هوية SQL ومطالبة auth.uid معًا.
+create or replace function pg_temp.act_as(p_user uuid, p_email text default null)
 returns void language plpgsql as $$
 begin
   perform set_config('role', 'authenticated', true);
   perform set_config('request.jwt.claims',
-    json_build_object('sub', p_user, 'role', 'authenticated')::text, true);
+    jsonb_strip_nulls(jsonb_build_object(
+      'sub', p_user, 'role', 'authenticated', 'email', p_email
+    ))::text, true);
+  perform set_config('request.jwt.claim.sub', p_user::text, true);
+  perform set_config('request.jwt.claim.role', 'authenticated', true);
+  perform set_config('request.jwt.claim.email', coalesce(p_email, ''), true);
+
+  if current_user <> 'authenticated' or auth.uid() is distinct from p_user then
+    raise exception 'TEST_AUTH_CONTEXT_MISMATCH';
+  end if;
 end $$;
 
+-- يعيد الجلسة إلى role الأصلي (عادة postgres محليًا) للتجهيز والفحص فقط.
+-- هذا ليس انتحالًا لـ service_role ولا يُستخدم لتنفيذ إجراءات اللاعب/المشرف.
 create or replace function pg_temp.act_as_service()
 returns void language plpgsql as $$
 begin
-  perform set_config('role', 'postgres', true);
+  perform set_config('role', 'none', true);
   perform set_config('request.jwt.claims', '', true);
+  perform set_config('request.jwt.claim.sub', '', true);
+  perform set_config('request.jwt.claim.role', '', true);
+  perform set_config('request.jwt.claim.email', '', true);
+
+  if current_user is distinct from session_user or auth.uid() is not null then
+    raise exception 'TEST_DB_OWNER_CONTEXT_MISMATCH';
+  end if;
 end $$;
 
 -- ---------- تجهيز لاعبين وهميين -----------------------------
@@ -51,7 +70,8 @@ declare
     '77777777-7777-7777-7777-777777777777'::uuid,
     '88888888-8888-8888-8888-888888888888'::uuid,
     '99999999-9999-9999-9999-999999999999'::uuid,
-    'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'::uuid
+    'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'::uuid,
+    'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'::uuid
   ];
   v_id uuid;
   v_i int := 0;
@@ -61,8 +81,12 @@ begin
     insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data,
                             created_at, updated_at)
     values (v_id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-            'test' || v_i || '@lametna.test',
-            json_build_object('nickname', 'تجربة' || v_i, 'is_guest', false)::jsonb,
+            case when v_id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'::uuid
+                 then null else 'test' || v_i || '@lametna.test' end,
+            json_build_object(
+              'nickname', 'تجربة' || v_i,
+              'is_guest', v_id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb'::uuid
+            )::jsonb,
             now(), now())
     on conflict (id) do nothing;
   end loop;
@@ -87,8 +111,11 @@ do $$
 declare
   v_host uuid := '11111111-1111-1111-1111-111111111111';
   v_p2   uuid := '22222222-2222-2222-2222-222222222222';
+  v_p3   uuid := '33333333-3333-3333-3333-333333333333';
   v_room public.rooms;
+  v_private public.rooms;
   v_code text;
+  v_error text;
 begin
   perform pg_temp.act_as(v_host);
   v_room := public.create_room('animal_plant_object', true, null, 'غرفة اختبار', 8);
@@ -100,45 +127,56 @@ begin
   perform public.join_room(v_code);
   perform pg_temp.assert(public.is_room_member(v_room.id, v_p2), 'اللاعب الثاني انضم');
 
-  -- كلمة مرور خاطئة تُرفض
+  -- كلمة المرور الخاطئة يجب أن تنتج P0001/WRONG_PASSWORD تحديدًا.
   perform pg_temp.act_as(v_host);
-  declare v_private public.rooms;
+  v_private := public.create_room('liar', false, 'secret123', 'خاصة', 8);
+  perform pg_temp.act_as(v_p3);
+  v_error := null;
   begin
-    v_private := public.create_room('liar', false, 'secret123', 'خاصة', 8);
-    perform pg_temp.act_as('33333333-3333-3333-3333-333333333333');
-    begin
-      perform public.join_room(v_private.code, 'wrong');
-      perform pg_temp.assert(false, 'كان يجب رفض كلمة المرور الخاطئة');
-    exception when others then
-      perform pg_temp.assert(sqlerrm like '%WRONG_PASSWORD%', 'رفض كلمة المرور الخاطئة');
-    end;
-    perform public.join_room(v_private.code, 'secret123');
-    perform pg_temp.assert(public.is_room_member(v_private.id), 'قبول كلمة المرور الصحيحة');
+    perform public.join_room(v_private.code, 'wrong');
+  exception when sqlstate 'P0001' then
+    get stacked diagnostics v_error = message_text;
   end;
+  perform pg_temp.assert(v_error = 'WRONG_PASSWORD', 'رفض كلمة المرور الخاطئة بالخطأ المتوقع');
+
+  perform public.join_room(v_private.code, 'secret123');
+  perform pg_temp.assert(public.is_room_member(v_private.id), 'قبول كلمة المرور الصحيحة');
 end $$;
 
 \echo '--- 2) العميل لا يستطيع الكتابة مباشرة في الجداول ---'
 do $$
+declare
+  v_user uuid := '22222222-2222-2222-2222-222222222222';
+  v_sqlstate text;
+  v_rows int;
+  v_points int;
 begin
-  perform pg_temp.act_as('22222222-2222-2222-2222-222222222222');
+  perform pg_temp.act_as(v_user);
+  perform pg_temp.assert(current_user = 'authenticated' and auth.uid() = v_user,
+    'act_as يبدل دور SQL وهوية JWT معًا');
+
+  v_sqlstate := null;
   begin
     insert into public.scores (user_id, game_key, points)
-    values ('22222222-2222-2222-2222-222222222222', 'mafia', 999999);
-    perform pg_temp.assert(false, 'كان يجب منع إدراج النقاط من العميل');
-  exception when insufficient_privilege or others then
-    perform pg_temp.assert(true, 'العميل لا يستطيع إدراج نقاط');
+    values (v_user, 'mafia', 999999);
+  exception when sqlstate '42501' then
+    get stacked diagnostics v_sqlstate = returned_sqlstate;
   end;
+  perform pg_temp.assert(v_sqlstate = '42501',
+    'إدراج النقاط المباشر مرفوض بـ SQLSTATE 42501');
 
-  begin
-    update public.profiles set total_points = 999999
-     where id = '22222222-2222-2222-2222-222222222222';
-    perform pg_temp.assert(
-      (select total_points from public.profiles
-        where id = '22222222-2222-2222-2222-222222222222') <> 999999,
-      'المُشغّل يمنع تعديل النقاط حتى لو مرّ التحديث');
-  exception when others then
-    perform pg_temp.assert(true, 'تعديل النقاط مرفوض');
-  end;
+  -- الـtrigger قد يسمح بالاستعلام لكنه يعيد الحقول المحمية لقيمها الأصلية.
+  update public.profiles set total_points = 999999, games_played = 999
+   where id = v_user;
+  get diagnostics v_rows = row_count;
+  select total_points into v_points from public.profiles where id = v_user;
+  perform pg_temp.assert(v_rows = 1 and v_points = 0 and
+    (select games_played = 0 from public.profiles where id = v_user),
+    'تحديث authenticated المباشر لا يغيّر النقاط أو الإحصاءات');
+
+  perform pg_temp.act_as_service();
+  perform pg_temp.assert(current_user = session_user and auth.uid() is null,
+    'act_as_service يعيد دور الجلسة ويمسح هوية JWT');
 end $$;
 
 \echo '--- 3) فصل صلاحيات اللاعب والمشرف والمدير على profiles ---'
@@ -156,8 +194,9 @@ begin
   -- اللاعب يعدّل ملفه الشخصي ضمن الحقول التي يرسلها التطبيق.
   perform pg_temp.act_as(v_player);
   perform pg_temp.assert(auth.uid() = v_player and
-    (select role = 'player' from public.profiles where id = auth.uid()),
-    'الاختبار يعمل بهوية لاعب فعلية');
+    (select role = 'player' from public.profiles where id = auth.uid())
+    and not public.is_super_admin(),
+    'الاختبار يعمل بهوية لاعب فعلية ولا يمنحه صلاحية المدير الأعلى');
   update public.profiles set nickname = 'ملف-محدث-ذاتيا' where id = v_player;
   get diagnostics v_rows = row_count;
   perform pg_temp.assert(v_rows = 1 and
@@ -185,15 +224,17 @@ begin
   -- المشرف لا يستطيع تعديل حساسيات لاعب آخر أو ترقية نفسه/غيره.
   perform pg_temp.act_as(v_moderator);
   perform pg_temp.assert(auth.uid() = v_moderator and
-    (select role = 'moderator' from public.profiles where id = auth.uid()),
-    'الاختبار يعمل بهوية مشرف فعلية');
+    (select role = 'moderator' from public.profiles where id = auth.uid())
+    and not public.is_super_admin(),
+    'الاختبار يعمل بهوية مشرف فعلية ولا يساويه بالمدير الأعلى');
   update public.profiles set role = 'admin', total_points = 888
    where id = v_moderator;
   select * into v_profile from public.profiles where id = v_moderator;
   perform pg_temp.assert(v_profile.role = 'moderator' and v_profile.total_points = 0,
     'المشرف لا يرقّي نفسه ولا يغيّر نقاطه');
 
-  update public.profiles set role = 'admin', total_points = 777
+  update public.profiles
+     set nickname = 'محاولة-مشرف', role = 'admin', total_points = 777
    where id = v_player;
   get diagnostics v_rows = row_count;
   perform pg_temp.assert(v_rows = 0,
@@ -224,12 +265,38 @@ begin
     'وظيفة لوحة الإدارة ما زالت متاحة للمدير الأعلى');
 end $$;
 
-\echo '--- 4) سرية أدوار المافيا ---'
+\echo '--- 4) ترقية الضيف وحذف الحساب عبر SECURITY DEFINER ---'
+do $$
+declare
+  v_guest uuid := 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+  v_is_guest boolean;
+  v_deleted_at timestamptz;
+  v_nickname text;
+begin
+  perform pg_temp.act_as(v_guest, 'guest-upgrade@lametna.test');
+  select is_guest into v_is_guest from public.profiles where id = v_guest;
+  perform pg_temp.assert(v_is_guest, 'حساب الاختبار يبدأ كضيف');
+
+  perform public.link_guest_account();
+  select is_guest into v_is_guest from public.profiles where id = v_guest;
+  perform pg_temp.assert(not v_is_guest,
+    'SECURITY DEFINER يسمح بترقية الضيف المرتبط ببريد');
+
+  perform public.delete_my_account();
+  select deleted_at, nickname into v_deleted_at, v_nickname
+    from public.profiles where id = v_guest;
+  perform pg_temp.assert(v_deleted_at is not null and v_nickname like 'حساب-محذوف-%',
+    'SECURITY DEFINER يسمح بحذف الحساب دون أن يمنع المشغل التحديث');
+end $$;
+
+\echo '--- 5) سرية الأدوار واحتساب النقاط عبر SECURITY DEFINER ---'
 do $$
 declare
   v_host uuid := '11111111-1111-1111-1111-111111111111';
   v_room public.rooms;
   v_session public.game_sessions;
+  v_round uuid;
+  v_result jsonb;
   v_players uuid[] := array[
     '22222222-2222-2222-2222-222222222222'::uuid,
     '33333333-3333-3333-3333-333333333333'::uuid,
@@ -238,6 +305,9 @@ declare
   ];
   v_p uuid;
   v_visible int;
+  v_points int;
+  v_games int;
+  v_error text;
 begin
   perform pg_temp.act_as(v_host);
   v_room := public.create_room('mafia', true, null, 'مافيا اختبار', 10);
@@ -277,52 +347,88 @@ begin
    where session_id = v_session.id and user_id = v_players[2];
 
   perform pg_temp.act_as(v_players[2]);
+  v_round := (select id from public.rounds
+               where session_id = v_session.id order by round_index desc limit 1);
+  v_error := null;
   begin
-    perform public.cast_vote(
-      (select id from public.rounds where session_id = v_session.id order by round_index desc limit 1),
-      'lynch', v_players[1]);
-    perform pg_temp.assert(false, 'كان يجب منع تصويت اللاعب الميت');
-  exception when others then
-    perform pg_temp.assert(sqlerrm like '%DEAD_CANNOT_VOTE%', 'الميت لا يصوّت');
+    perform public.cast_vote(v_round, 'lynch', v_players[1]);
+  exception when sqlstate 'P0001' then
+    get stacked diagnostics v_error = message_text;
   end;
+  perform pg_temp.assert(v_error = 'DEAD_CANNOT_VOTE',
+    'الميت يُرفض برمز الخطأ DEAD_CANNOT_VOTE');
+
+  -- جهّز نهاية موثوقة للمباراة: قيمة score تأتي من حالة اللعب، ثم تُحسم
+  -- الجولة عبر resolve_round كعضو authenticated. هذا يمر عبر SECURITY DEFINER
+  -- الحقيقي وينبغي أن يحدّث profiles، على عكس UPDATE مباشر من العميل.
+  perform pg_temp.act_as_service();
+  update public.room_players set score = 32
+   where room_id = v_room.id and user_id = v_players[1];
+  update public.mafia_roles set is_alive = false where session_id = v_session.id;
+  update public.rounds set ends_at = now() - interval '1 second' where id = v_round;
+
+  perform pg_temp.act_as(v_host);
+  v_result := public.resolve_round(v_round);
+  perform pg_temp.assert(coalesce((v_result ->> 'game_over')::boolean, false),
+    'حسم الجولة أنهى المباراة عبر المسار الخادمي');
+
+  perform pg_temp.act_as(v_players[1]);
+  select total_points, games_played into v_points, v_games
+    from public.profiles where id = v_players[1];
+  perform pg_temp.assert(v_points = 37 and v_games = 1,
+    'SECURITY DEFINER احتسب النقاط والإحصاءات للاعب');
+
+  update public.profiles set total_points = 999999, games_played = 999
+   where id = v_players[1];
+  select total_points, games_played into v_points, v_games
+    from public.profiles where id = v_players[1];
+  perform pg_temp.assert(v_points = 37 and v_games = 1,
+    'طلب authenticated مباشر لا يغير النقاط أو الإحصاءات بعد احتسابها');
 end $$;
 
-\echo '--- 4) الدردشة: الطول والروابط والكلمات الممنوعة ---'
+\echo '--- 6) الدردشة: الطول والروابط والكلمات الممنوعة ---'
 do $$
 declare
   v_host uuid := '11111111-1111-1111-1111-111111111111';
   v_room public.rooms;
+  v_error text;
 begin
   perform pg_temp.act_as(v_host);
   v_room := public.create_room('proverbs', true, null, 'دردشة', 6);
 
+  v_error := null;
   begin
     perform public.send_message(v_room.id, 'تفضلوا https://spam.example.com');
-    perform pg_temp.assert(false, 'كان يجب منع الروابط');
-  exception when others then
-    perform pg_temp.assert(sqlerrm like '%LINKS_NOT_ALLOWED%', 'الروابط ممنوعة');
+  exception when sqlstate 'P0001' then
+    get stacked diagnostics v_error = message_text;
   end;
+  perform pg_temp.assert(v_error = 'LINKS_NOT_ALLOWED',
+    'رفض الرابط برمز الخطأ LINKS_NOT_ALLOWED');
 
+  v_error := null;
   begin
     perform public.send_message(v_room.id, 'يا غَبِي');
-    perform pg_temp.assert(false, 'كان يجب منع الكلمة المسيئة');
-  exception when others then
-    perform pg_temp.assert(sqlerrm like '%BLOCKED_CONTENT%', 'الكلمات المسيئة محجوبة');
+  exception when sqlstate 'P0001' then
+    get stacked diagnostics v_error = message_text;
   end;
+  perform pg_temp.assert(v_error = 'BLOCKED_CONTENT',
+    'رفض المحتوى برمز الخطأ BLOCKED_CONTENT');
 
+  v_error := null;
   begin
     perform public.send_message(v_room.id, repeat('ا', 400));
-    perform pg_temp.assert(false, 'كان يجب رفض الرسالة الطويلة');
-  exception when others then
-    perform pg_temp.assert(true, 'حد طول الرسالة مُطبَّق');
+  exception when sqlstate 'P0001' then
+    get stacked diagnostics v_error = message_text;
   end;
+  perform pg_temp.assert(v_error = 'BAD_LENGTH',
+    'رفض الرسالة الطويلة برمز الخطأ BAD_LENGTH');
 
   perform pg_temp.assert(
     (public.send_message(v_room.id, 'أهلًا بالجميع 👋')).id is not null,
     'الرسالة النظيفة تمر');
 end $$;
 
-\echo '--- 5) التطبيع العربي ومطابقة الإجابات ---'
+\echo '--- 7) التطبيع العربي ومطابقة الإجابات ---'
 do $$
 begin
   perform pg_temp.assert(public.normalize_ar('أَحْمَــد') = 'احمد', 'تطبيع التشكيل والتطويل');
@@ -333,7 +439,7 @@ begin
   perform pg_temp.assert(not public.answer_matches('', 'ذهب', '{}'), 'الإجابة الفارغة خاطئة');
 end $$;
 
-\echo '--- 6) الغرف غير النشطة تُغلق ---'
+\echo '--- 8) الغرف غير النشطة تُغلق ---'
 do $$
 declare v_report jsonb;
 begin
