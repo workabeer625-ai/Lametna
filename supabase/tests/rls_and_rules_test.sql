@@ -47,7 +47,11 @@ declare
     '33333333-3333-3333-3333-333333333333'::uuid,
     '44444444-4444-4444-4444-444444444444'::uuid,
     '55555555-5555-5555-5555-555555555555'::uuid,
-    '66666666-6666-6666-6666-666666666666'::uuid
+    '66666666-6666-6666-6666-666666666666'::uuid,
+    '77777777-7777-7777-7777-777777777777'::uuid,
+    '88888888-8888-8888-8888-888888888888'::uuid,
+    '99999999-9999-9999-9999-999999999999'::uuid,
+    'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'::uuid
   ];
   v_id uuid;
   v_i int := 0;
@@ -62,6 +66,20 @@ begin
             now(), now())
     on conflict (id) do nothing;
   end loop;
+end $$;
+
+-- أدوار منفصلة لاختبارات صلاحيات الملف الشخصي والإشراف. تُنشأ الهويات
+-- ثم تُسند الأدوار من سياق تجهيز الاختبار، لا من جلسات اللاعبين.
+do $$
+begin
+  update public.profiles set role = 'admin'
+   where id = '77777777-7777-7777-7777-777777777777';
+  update public.profiles set role = 'moderator'
+   where id = '88888888-8888-8888-8888-888888888888';
+
+  insert into public.reports (reporter_id, reported_id, reason)
+  values ('99999999-9999-9999-9999-999999999999',
+          'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'other');
 end $$;
 
 \echo '--- 1) إنشاء غرفة والانضمام إليها ---'
@@ -123,7 +141,90 @@ begin
   end;
 end $$;
 
-\echo '--- 3) سرية أدوار المافيا ---'
+\echo '--- 3) فصل صلاحيات اللاعب والمشرف والمدير على profiles ---'
+do $$
+declare
+  v_player uuid := '99999999-9999-9999-9999-999999999999';
+  v_other uuid := 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+  v_moderator uuid := '88888888-8888-8888-8888-888888888888';
+  v_admin uuid := '77777777-7777-7777-7777-777777777777';
+  v_report bigint;
+  v_rows int;
+  v_profile public.profiles;
+  v_stats jsonb;
+begin
+  -- اللاعب يعدّل ملفه الشخصي ضمن الحقول التي يرسلها التطبيق.
+  perform pg_temp.act_as(v_player);
+  perform pg_temp.assert(auth.uid() = v_player and
+    (select role = 'player' from public.profiles where id = auth.uid()),
+    'الاختبار يعمل بهوية لاعب فعلية');
+  update public.profiles set nickname = 'ملف-محدث-ذاتيا' where id = v_player;
+  get diagnostics v_rows = row_count;
+  perform pg_temp.assert(v_rows = 1 and
+    (select nickname = 'ملف-محدث-ذاتيا' from public.profiles where id = v_player),
+    'اللاعب يستطيع تعديل حقله الشخصي');
+
+  -- صف لاعب آخر غير مرئي/غير قابل للتحديث من سياسة الصف.
+  update public.profiles set nickname = 'محاولة-غير-مصرح' where id = v_other;
+  get diagnostics v_rows = row_count;
+  perform pg_temp.assert(v_rows = 0, 'اللاعب لا يستطيع تعديل ملف لاعب آخر');
+
+  -- محاولة تغيير الدور والنقاط والإحصاءات وحقول الإدارة لا تغيّر بيانات الخادم.
+  update public.profiles
+     set role = 'admin', total_points = 999, games_played = 99,
+         games_won = 99, win_streak = 99, best_streak = 99,
+         is_guest = true, deleted_at = now()
+   where id = v_player;
+  select * into v_profile from public.profiles where id = v_player;
+  perform pg_temp.assert(v_profile.role = 'player' and v_profile.total_points = 0
+    and v_profile.games_played = 0 and v_profile.games_won = 0
+    and v_profile.win_streak = 0 and v_profile.best_streak = 0
+    and not v_profile.is_guest and v_profile.deleted_at is null,
+    'اللاعب لا يغيّر دوره أو نقاطه أو إحصاءاته أو حقول الإدارة');
+
+  -- المشرف لا يستطيع تعديل حساسيات لاعب آخر أو ترقية نفسه/غيره.
+  perform pg_temp.act_as(v_moderator);
+  perform pg_temp.assert(auth.uid() = v_moderator and
+    (select role = 'moderator' from public.profiles where id = auth.uid()),
+    'الاختبار يعمل بهوية مشرف فعلية');
+  update public.profiles set role = 'admin', total_points = 888
+   where id = v_moderator;
+  select * into v_profile from public.profiles where id = v_moderator;
+  perform pg_temp.assert(v_profile.role = 'moderator' and v_profile.total_points = 0,
+    'المشرف لا يرقّي نفسه ولا يغيّر نقاطه');
+
+  update public.profiles set role = 'admin', total_points = 777
+   where id = v_player;
+  get diagnostics v_rows = row_count;
+  perform pg_temp.assert(v_rows = 0,
+    'المشرف لا يغيّر دور أو نقاط لاعب آخر');
+
+  -- تبقى وظيفة معالجة البلاغات متاحة للمشرف ضمن is_admin الحالية.
+  select id into v_report from public.reports
+   where reporter_id = v_player and reported_id = v_other and status = 'open';
+  perform public.admin_resolve_report(v_report, 'resolved'::public.report_status, null);
+  perform pg_temp.assert(exists (select 1 from public.reports
+    where id = v_report and status = 'resolved' and handled_by = v_moderator),
+    'إجراء الإشراف المعتاد ما زال يعمل للمشرف');
+
+  -- المدير الأعلى يحتفظ بتعديل الحقول الإدارية المقصودة.
+  perform pg_temp.act_as(v_admin);
+  perform pg_temp.assert(auth.uid() = v_admin and public.is_super_admin(),
+    'الاختبار يعمل بهوية مدير أعلى فعلية');
+  update public.profiles
+     set role = 'moderator', total_points = 42, games_played = 2
+   where id = v_player;
+  get diagnostics v_rows = row_count;
+  select * into v_profile from public.profiles where id = v_player;
+  perform pg_temp.assert(v_rows = 1 and v_profile.role = 'moderator'
+    and v_profile.total_points = 42 and v_profile.games_played = 2,
+    'المدير الأعلى يستطيع إدارة الحقول المحمية');
+  v_stats := public.admin_stats();
+  perform pg_temp.assert(v_stats is not null,
+    'وظيفة لوحة الإدارة ما زالت متاحة للمدير الأعلى');
+end $$;
+
+\echo '--- 4) سرية أدوار المافيا ---'
 do $$
 declare
   v_host uuid := '11111111-1111-1111-1111-111111111111';
