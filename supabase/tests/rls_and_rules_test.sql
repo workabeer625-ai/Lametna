@@ -1,15 +1,17 @@
 -- ============================================================
 --  لمّتنا / Lametna — اختبارات RLS وقواعد اللعب
 --
---  التشغيل محليًا (يحتاج Supabase CLI و Docker):
+--  التشغيل محليًا من Windows PowerShell (يتطلب Supabase CLI و Docker و psql):
 --     supabase start
---     supabase db reset            # migrations + seed
---     psql "$(supabase status -o env | grep DB_URL | cut -d= -f2-)" \
---          -v ON_ERROR_STOP=1 -f supabase/tests/rls_and_rules_test.sql
+--     supabase db reset            # migrations + seed محليًا فقط
+--     $dbLine = supabase status -o env | Select-String '^DB_URL='
+--     $env:DB_URL = ($dbLine.Line -replace '^DB_URL=', '').Trim('"')
+--     psql $env:DB_URL -v ON_ERROR_STOP=1 -f supabase/tests/rls_and_rules_test.sql
 --
---  أو على مشروع مرحلي (staging) عبر SQL Editor.
---  ⚠️ لا تشغّله على قاعدة إنتاج: يُنشئ مستخدمين وهميين ثم يحذفهم.
+--  هذا ملف psql (يحتوي أوامر \echo)، وليس نصًا صالحًا للصق في SQL Editor.
+--  ⚠️ محلي فقط: لا تشغّله على staging أو الإنتاج. ينشئ هويات اختبار ثم يتراجع.
 -- ============================================================
+\set ON_ERROR_STOP on
 begin;
 
 create or replace function pg_temp.assert(p_condition boolean, p_label text)
